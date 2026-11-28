@@ -29,7 +29,7 @@ edit("src/torrent.c", [
 ("#define MAX_CAND 2000", "#define MAX_CAND 6000"),
 ("#define DHT_MAX 256", "#define DHT_MAX 512"),
 ("queries<250", "queries<400"),
-"struct{uint32_t tx,ip;uint16_t port;int64_t sent;int used;} fl[8];", "struct{uint32_t tx,ip;uint16_t port;int64_t sent;int used;} fl[16];"),
+("struct{uint32_t tx,ip;uint16_t port;int64_t sent;int used;} fl[8];", "struct{uint32_t tx,ip;uint16_t port;int64_t sent;int used;} fl[16];"),
 ("for(int s=0;s<8;s++)if(fl[s].used&&tnow-fl[s].sent>3000)", "for(int s=0;s<16;s++)if(fl[s].used&&tnow-fl[s].sent>3000)"),
 ("while(inflight<8&&queries<400)", "while(inflight<16&&queries<400)"),
 ("for(int s=0;s<8;s++)if(fl[s].used&&fl[s].tx==be32(tx->s)", "for(int s=0;s<16;s++)if(fl[s].used&&fl[s].tx==be32(tx->s)"),
