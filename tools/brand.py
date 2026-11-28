@@ -450,7 +450,9 @@ edit("src/ui/StoreView.cpp", [
 edit("src/app/Application.cpp", [
 ("""bool checkDownloadLocation(const std::string& data, const std::string& base, std::string& why)
 {""",
- """bool uninstallLibraryTitle(const std::string& titleId, std::string& error)
+ """bool checkDownloadLocation(const std::string& data, const std::string& base, std::string& why);
+
+bool uninstallLibraryTitle(const std::string& titleId, std::string& error)
 {
     if (titleId.size()!=9 || titleId.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")!=std::string::npos) {
         error="Invalid application title ID."; return false;
