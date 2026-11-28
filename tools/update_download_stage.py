@@ -44,7 +44,7 @@ fn=fn.replace(needle,needle+"""
     }""",1)
 needle2="    std::vector<Hint> hints;"
 if needle2 not in fn: raise SystemExit("Missing Downloads hints")
-fn=fn.replace(needle2,'    std::vector<Hint> hints;\\n    if (s.updatePkgReady) hints.push_back({ { Key::Triangle }, tr("Install Store Update") });',1)
+fn=fn.replace(needle2,'    std::vector<Hint> hints;\n    if (s.updatePkgReady) hints.push_back({ { Key::Triangle }, tr("Install Store Update") });',1)
 view=view[:a]+fn+view[(b if b>=0 else len(view)):]
 p.write_text(view,encoding="utf-8")
 print("Applied Downloads update file row and install hint")
