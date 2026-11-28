@@ -209,8 +209,8 @@ edit("src/app/Application.h", [
 edit("src/app/Application.cpp", [
 ("    if (installerReady_) {\n        installer_->snapshot(installVersion_, ui.packages, ui.installLoading, ui.installError);",
  "    if (ui.autoInstall && !installerReady_) installerReady_ = installer_->start();\n    if (installerReady_) {\n        installer_->snapshot(installVersion_, ui.packages, ui.installLoading, ui.installError);"),
-("                autoInstallJob_ = job.id;\n                autoInstallSubmitted_ = false;",
- "                autoInstallJob_ = job.id;\n                autoInstallTitle_ = job.title;\n                autoInstallSubmitted_ = false;"),
+("                autoInstallSeen_.insert(job.id);\n                autoInstallJob_ = job.id;\n                autoInstallSubmitted_ = false;",
+ "                autoInstallSeen_.insert(job.id);\n                autoInstallJob_ = job.id;\n                autoInstallTitle_ = job.title;\n                autoInstallSubmitted_ = false;"),
 ("""        std::vector<const InstallPackage*> ready;
         bool finished = false;
         for (const auto& pkg : ui.packages) if (pkg.jobId == autoInstallJob_) {
