@@ -19,3 +19,11 @@ GPL-3.0 applies to this derivative. The upstream checkout, including its license
 
 ## USB / external download storage
 Open **Settings → Download location**. The picker lists internal storage and any USB volumes the PS4 has mounted (USB 0–7). Choose a drive, then choose **Use this folder** or browse into a folder. PKG-Store checks that the selected volume is mounted, writable, and can create its downloads directory before saving it. New downloads go to that destination; existing queue entries keep their original paths. Keep the drive connected while downloading or installing packages from it. If a USB drive does not appear, reconnect it and check that the PS4 has mounted it and that it is writable.
+
+
+## Library
+The **Library** tab scans user-installed PS4 title folders (`/user/app`, plus supported extended-storage app roots) and reads each title's `param.sfo` metadata and `icon0.png` artwork. It shows the title name, title ID, app version, category and install path. Use **L3** to rescan, **Triangle** to request uninstall through the PS4 AppInstUtil service (supported HEN/firmware permissions are required), and **Square** to export a matching original PKG from the completed download queue to the selected download drive's `exports/` folder.
+
+**PKG export limitation:** the PS4 normally does not retain the original installable PKG after installation. The Library does not rebuild or repackage installed game data as a PKG. If the matching PKG is not in a completed download, the export action explains that it must be downloaded first. Export copies the original package without modifying it.
+
+The PKG-Store icon artwork is now treated as a fixed brand asset; future Library and layout updates should not modify it.
