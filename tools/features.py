@@ -114,6 +114,7 @@ pairs=[
 ("track.h * kGridRows / static_cast<float>(rows)","track.h * gridRows / static_cast<float>(rows)"),
 ("rows - kGridRows","rows - gridRows")]
 for old,new in pairs: f=f.replace(old,new)
+f=f.replace("const auto turn = [windowStart](int index)", "const auto turn = [windowStart, gridColumns, gridRows](int index)")
 p.write_text(s[:a]+f+s[b:],encoding="utf-8",newline="\n")
 s=p.read_text(encoding="utf-8")
 s=s.replace("StoreState::kGridPage - 1) / StoreState::kGridPage","s.gridPage() - 1) / s.gridPage()")
