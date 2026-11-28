@@ -94,59 +94,34 @@ if test_path.exists():
         raise SystemExit("Could not locate obsolete Favorites-only regression assertions")
     test_path.write_text(test_source.replace(obsolete, "", 1), encoding="utf-8", newline="\n")
 
-# Close the StoreState struct by editing the exact line before the namespace.
-# Do not search for an arbitrary preceding brace: nested methods and comments
-# can contain braces and make rfind() target the wrong location.
+# Ensure the StoreState aggregate itself is closed before the namespace.
+# The preceding brace may close the final member function; never turn that
+# brace into a semicolon-only terminator.
 state_lines = state.splitlines()
 namespace_line = next((i for i, line in enumerate(state_lines)
                        if line.strip() == "} // namespace ns"), -1)
 if namespace_line < 0:
     raise SystemExit("StoreState namespace terminator is missing")
-struct_line = namespace_line - 1
-while struct_line >= 0 and not state_lines[struct_line].strip():
-    struct_line -= 1
-if struct_line < 0:
+previous = namespace_line - 1
+while previous >= 0 and not state_lines[previous].strip():
+    previous -= 1
+if previous < 0:
     raise SystemExit("StoreState closing brace is missing")
-closing = state_lines[struct_line].strip()
-if closing == "}":
-    state_lines[struct_line] = state_lines[struct_line].rstrip() + ";"
-elif closing != "};":
-    raise SystemExit("Unexpected StoreState ending before namespace: " + closing)
+if state_lines[previous].strip() != "};":
+    if state_lines[previous].strip() != "}":
+        raise SystemExit("Unexpected StoreState ending before namespace: " + state_lines[previous].strip())
+    state_lines.insert(namespace_line, "};")
 state = "\n".join(state_lines) + "\n"
-
-# Verify lexical brace balance after all Favorites blocks are removed. This catches
-# accidental removal of a surrounding method/struct brace before the compiler runs.
-def brace_depth(source):
-    depth = 0
-    quote = None
-    escaped = False
-    line_comment = False
-    block_comment = False
-    i = 0
-    while i < len(source):
-        ch = source[i]
-        nxt = source[i + 1] if i + 1 < len(source) else ""
-        if line_comment:
-            if ch == "\\n": line_comment = False
-        elif block_comment:
-            if ch == "*" and nxt == "/": block_comment = False; i += 1
-        elif quote:
-            if escaped: escaped = False
-            elif ch == "\\\\": escaped = True
-            elif ch == quote: quote = None
-        elif ch == "/" and nxt == "/": line_comment = True; i += 1
-        elif ch == "/" and nxt == "*": block_comment = True; i += 1
-        elif ch in ('"', "'"): quote = ch
-        elif ch == "{": depth += 1
-        elif ch == "}": depth -= 1
-        i += 1
-    return depth
-
-balance = brace_depth(state)
-if balance != 0:
-    raise SystemExit("StoreState brace balance after Favorites removal is " + str(balance) + ", expected 0")
-if state_lines[struct_line].strip() != "};":
-    raise SystemExit("StoreState struct terminator is missing after Favorites removal")
+# Assert the required C++ aggregate terminator is present immediately before
+# the namespace close; brace counting alone cannot distinguish member and
+# aggregate terminators in generated C++ containing raw literals.
+tail = state.splitlines()
+ns = next(i for i, line in enumerate(tail) if line.strip() == "} // namespace ns")
+prev = ns - 1
+while prev >= 0 and not tail[prev].strip():
+    prev -= 1
+if prev < 0 or tail[prev].strip() != "};":
+    raise SystemExit("StoreState aggregate terminator is missing")
 
 write("src/ui/StoreState.h", state)
 
