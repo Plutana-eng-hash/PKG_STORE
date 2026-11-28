@@ -546,3 +546,11 @@ bool checkDownloadLocation(const std::string& data, const std::string& base, std
         ui.notice = "Refreshing the catalogue.";
     }""")
 ]);
+
+
+# Return from Library to a catalogue collection with its own filter applied.
+edit("src/ui/StoreState.h", [
+("if(a==BACK){tab=TAB_ALL;return;}", "if(a==BACK){tab=TAB_ALL;filter();return;}"),
+("if(a==TAB_PREV||a==TAB_NEXT)tab=(tab+(a==TAB_NEXT?1:4))%5;",
+ "if(a==TAB_PREV||a==TAB_NEXT){tab=(tab+(a==TAB_NEXT?1:4))%5;if(tab<=TAB_RECENT)filter();}")
+]);
