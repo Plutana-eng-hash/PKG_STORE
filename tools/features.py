@@ -94,6 +94,24 @@ rep("src/ui/StoreState.h",
         if (a == DOWN) selected = std::min(count - 1, selected + gridColumns());
         if (a == PAGE_PREV && selected >= gridPage()) selected -= gridPage();
         if (a == PAGE_NEXT && selected / gridPage() < (count - 1) / gridPage()) selected = std::min(count - 1, selected + gridPage());""","grid navigation")
+rep("src/ui/StoreState.h",
+"""        dirty = true;
+        notice.clear();""",
+"""        dirty = true;
+        notice.clear();
+        // Handle adaptive page jumps before any screen-specific input branches.
+        // The selected grid size is 10/12/8, so never use the legacy 12-item jump.
+        if (!dialogOpen() && tab != TAB_DOWNLOADS && tab != TAB_LIBRARY &&
+            (a == PAGE_PREV || a == PAGE_NEXT)) {
+            const int count = static_cast<int>(visible.size());
+            if (count > 0) {
+                if (a == PAGE_PREV && selected >= gridPage()) selected -= gridPage();
+                if (a == PAGE_NEXT && selected / gridPage() < (count - 1) / gridPage())
+                    selected = std::min(count - 1, selected + gridPage());
+            }
+            return;
+        }""","early adaptive page navigation")
+
 
 # Use the selected column count and calculate matching cover geometry.
 p=root/"src/ui/StoreView.cpp"
