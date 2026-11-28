@@ -162,6 +162,11 @@ edit("src/app/Application.cpp", [
             autoInstallSubmitted_ = false;
             const std::string dir = validDownloadDir(data_, job.id, job.outputDir) ? job.outputDir : defaultDownloadDir(data_, job.id);
             installer_->scan(job.id, dir);
+        } else if (nextAutoJob &&
+                   (nextAutoJob->state == DownloadState::Failed || nextAutoJob->state == DownloadState::Cancelled)) {
+            // Do not install optional packages if their selected base download failed.
+            for (const auto& sibling : ui.jobs)
+                if (sibling.gameId == nextAutoJob->gameId) autoInstallSeen_.insert(sibling.id);
         }
     }
     if (autoInstallJob_ > 0 && !ui.installLoading && ui.installJob == autoInstallJob_) {\n        std::vector<const InstallPackage*> ready;\n        bool finished = false;\n        for (const auto& pkg : ui.packages) if (pkg.jobId == autoInstallJob_) {\n            if (pkg.state == InstallState::Complete) finished = true;\n            else if (pkg.state == InstallState::Ready) ready.push_back(&pkg);\n        }\n        if (!autoInstallSubmitted_) {\n            if (ready.size() == 1) {\n                installer_->submit(ready.front()->path);\n                autoInstallSubmitted_ = true;\n                ui.notice = \"Download complete. Installing \" + ready.front()->name + \"…\";\n            } else if (ready.size() > 1) {\n                ui.notice = \"Download complete, but contains multiple PKGs. Open Downloads and choose Install manually.\";\n                autoInstallJob_ = 0;\n            } else if (!ui.installError.empty()) {\n                ui.notice = \"Auto-install could not scan this download: \" + ui.installError;\n                autoInstallJob_ = 0;\n            }\n        } else if (finished) {\n            ui.addInstallNotification(ready.empty() ? \"Package\" : ready.front()->name);\n            autoInstallJob_ = 0;\n            autoInstallSubmitted_ = false;\n        }\n    }")
