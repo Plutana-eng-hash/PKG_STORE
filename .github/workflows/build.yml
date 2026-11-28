@@ -44,6 +44,7 @@ jobs:
           python3 tools/profile_game.py upstream
           python3 tools/library_cards_performance.py upstream
           python3 tools/install_batch_library_art.py upstream
+          python3 tools/overlay_layout_fix.py upstream
       - name: Install build dependencies
         run: |
           sudo apt-get update
