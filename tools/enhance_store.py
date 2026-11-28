@@ -41,7 +41,7 @@ patch("src/ui/StoreState.h",[
 ('''                                 "\\nofficial-art=" + (officialArt ? "1" : "0") + "\\ndebrid=" + std::to_string(debrid) +
                                  "\\n";''','''                                 "\\nofficial-art=" + (officialArt ? "1" : "0") + "\\ndebrid=" + std::to_string(debrid) +
                                  "\\ngrid-size=" + std::to_string(gridSize) + "\\n";'''),
-('''versionPicker || libraryDeleteConfirm || updateScreen ||
+('''versionPicker || libraryDeleteConfirm ||
                sourcePicker || keyboard;''','''versionPicker || libraryDeleteConfirm || updateScreen ||
                sourcePicker || keyboard;'''),
 ('''        if (updateScreen) {
@@ -147,7 +147,7 @@ s=s[:start]+f+s[end:]
 s=s.replace("StoreState::kGridPage - 1) / StoreState::kGridPage","s.gridPage() - 1) / s.gridPage()")
 s=s.replace("s.selected / StoreState::kGridPage + 1","s.selected / s.gridPage() + 1")
 # Add settings rows and a focused update panel.
-s=s.replace('const Rect frame = dialog(1160, 788, tr("Settings"));','const Rect frame = dialog(1160, 900, s.updateScreen ? tr("PKG-Store updates") : tr("Settings"));',1)
+s=s.replace('const Rect frame = dialog(1160, 900, s.updateScreen ? tr("PKG-Store updates") : tr("Settings"));','const Rect frame = dialog(1160, 900, s.updateScreen ? tr("PKG-Store updates") : tr("Settings"));',1)
 s=s.replace('''    const std::string rows[SETTING_COUNT][2] = {''','''    if (s.updateScreen) {
         r_.text("Installed version", x, frame.y + 150, kFontLabel, kMuted);
         r_.text(StoreState::kStoreVersion, x, frame.y + 190, 34, kText);
@@ -173,7 +173,7 @@ s=s.replace('''        { tr("Refresh catalogue"), trMessage(s.status) },
         { tr("Store updates"), tr(s.updateChecked ? s.updateStatus : "Check latest release") },
     };''',1)
 s=s.replace('''const Rect frame = dialog(1160, 900, s.updateScreen ? tr("PKG-Store updates") : tr("Settings"));''','''const Rect frame = dialog(1160, 900, s.updateScreen ? tr("PKG-Store updates") : tr("Settings"));''',1)
-s=s.replace('''frame.y + 120.0f + static_cast<float>(i) * 74.0f, width, 62.0f''','''frame.y + 112.0f + static_cast<float>(i) * 68.0f, width, 56.0f''',1)
+s=s.replace('''frame.y + 112.0f + static_cast<float>(i) * 68.0f, width, 56.0f''','''frame.y + 112.0f + static_cast<float>(i) * 68.0f, width, 56.0f''',1)
 s=s.replace('''    r_.textRight("PKG-Store " + std::string(StoreState::kStoreVersion),''','''    r_.textRight("PKG-Store " + std::string(StoreState::kStoreVersion),''',1)
 s=s.replace('''s.settingsSelected == SETTING_REFRESH    ? tr("Refresh now")
                                            : s.settingsSelected == SETTING_DEBRID_KEY ? tr("Enter key")
