@@ -124,8 +124,10 @@ block = r"""
                                 } else {
                                     installer_->submit(updatePkgPath_);
                                     updateInstallQueued_ = true;
+                                    ui.updateInstalling = true;
+                                    ui.updateInstallPercent = 0;
                                     nextUpdateInstallPoll_ = 0;
-                                    ui.updateStatus = "Verified PKG. Handed directly to the PS4 installer…";
+                                    ui.updateStatus = "Update queued. Waiting for the PS4 installer…";
                                 }
                             }
                         }
@@ -146,13 +148,18 @@ block = r"""
                 if (task.state == InstallState::Complete) {
                     unlink(updatePkgPath_.c_str());
                     ui.updatePkgReady = false;
-                    ui.updateStatus = "Update installed successfully. Downloaded PKG deleted; reopen PKG-Store.";
+                    ui.updateInstalling = false;
+                    ui.updateInstallPercent = 100;
+                    ui.updateStatus = "Update installed successfully. Reopen PKG-Store."
                     updateInstallQueued_ = false;
                     updatePkgPath_.clear();
                 } else if (task.state == InstallState::Error || task.state == InstallState::Unavailable) {
-                    ui.updateStatus = "Update installation failed: " + task.note + ". PKG kept in Downloads so you can retry.";
+                    ui.updateInstalling = false;
+                    ui.updateStatus = "Update installation failed: " + task.note + ". The verified PKG was kept so you can retry."
                     updateInstallQueued_ = false;
                 } else {
+                    ui.updateInstalling = true;
+                    ui.updateInstallPercent = std::max(0, std::min(100, task.percent));
                     ui.updateStatus = installStatusText(task);
                 }
                 break;
