@@ -80,6 +80,7 @@ edit("src/app/Application.cpp",[
                 autoInstallSubmitted_ = false;
                 if (autoInstallTitleId_.empty()) {
                     ui.notice = "Auto-install paused: this catalogue entry has no verified PS4 title ID. Use the game's package options to review it.";
+                    for (const auto& sibling : ui.jobs) if (sibling.gameId == job.gameId) autoInstallSeen_.insert(sibling.id);
                     autoInstallJob_ = 0;
                     continue;
                 }
@@ -107,6 +108,7 @@ edit("src/app/Application.cpp",[
                 ui.notice = unrelatedPackages
                     ? "Auto-install skipped packages for a different PS4 title ID. Check the game's package options."
                     : "Auto-install could not scan this download: " + (ui.installError.empty() ? std::string("No matching installable PKG was found.") : ui.installError);
+                for (const auto& sibling : ui.jobs) if (sibling.gameId == autoInstallJob_) autoInstallSeen_.insert(sibling.id);
                 autoInstallJob_ = 0;
                 autoInstallTitleId_.clear();
             }""","explain title mismatch"),
