@@ -225,8 +225,19 @@ insert=needle+"""
                 if (!ui.updateAssetURL.empty()) break;
                 assetsAt = arrayEnd + 1;
             }
+            auto versionValue = [](const std::string& value) -> uint64_t {
+                uint64_t result = 0, part = 0;
+                bool digitSeen = false;
+                for (char ch : value) {
+                    if (ch >= '0' && ch <= '9') { part = std::min<uint64_t>(999, part * 10 + uint64_t(ch - '0')); digitSeen = true; }
+                    else if (ch == '.' && digitSeen) { result = result * 1000 + part; part = 0; digitSeen = false; }
+                    else if (ch == '-' || ch == '+') break;
+                }
+                return result * 1000 + part;
+            };
             ui.updateChecked = true;
-            ui.updateAvailable = !ui.updateVersion.empty() && ui.updateVersion != StoreState::kStoreVersion &&
+            ui.updateAvailable = !ui.updateVersion.empty() &&
+                                  versionValue(ui.updateVersion) > versionValue(StoreState::kStoreVersion) &&
                                   !ui.updateAssetURL.empty() && !ui.updateChecksumURL.empty();
             if (body.find("\\"message\\": \\"Not Found\\"") != std::string::npos || ui.updateVersion.empty()) {
                 ui.updateStatus = "No published release yet. Test builds are not update releases.";
