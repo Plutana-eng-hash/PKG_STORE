@@ -170,6 +170,9 @@ rep("src/ui/StoreView.cpp",
 # Check GitHub Releases using the app's existing PS4 HTTPS helper. This does not
 # download or install a package, and does not publish releases.
 p=root/"src/app/Application.cpp"; s=p.read_text(encoding="utf-8")
+anchor = '#include "network_ps4.h"'
+if anchor not in s:
+    raise SystemExit("Missing PS4 network include")
 needle="""    if (ui.refreshRequest) {
         ui.refreshRequest = false;
         refresh_->start(ui.sourceFilter, true);
