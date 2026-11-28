@@ -113,6 +113,38 @@ if closing == "}":
 elif closing != "};":
     raise SystemExit("Unexpected StoreState ending before namespace: " + closing)
 state = "\n".join(state_lines) + "\n"
+
+# Verify lexical brace balance after all Favorites blocks are removed. This catches
+# accidental removal of a surrounding method/struct brace before the compiler runs.
+def brace_depth(source):
+    depth = 0
+    quote = None
+    escaped = False
+    line_comment = False
+    block_comment = False
+    i = 0
+    while i < len(source):
+        ch = source[i]
+        nxt = source[i + 1] if i + 1 < len(source) else ""
+        if line_comment:
+            if ch == "\\n": line_comment = False
+        elif block_comment:
+            if ch == "*" and nxt == "/": block_comment = False; i += 1
+        elif quote:
+            if escaped: escaped = False
+            elif ch == "\\\\": escaped = True
+            elif ch == quote: quote = None
+        elif ch == "/" and nxt == "/": line_comment = True; i += 1
+        elif ch == "/" and nxt == "*": block_comment = True; i += 1
+        elif ch in ('"', "'"): quote = ch
+        elif ch == "{": depth += 1
+        elif ch == "}": depth -= 1
+        i += 1
+    return depth
+
+balance = brace_depth(state)
+if balance != 0:
+    raise SystemExit("StoreState brace balance after Favorites removal is " + str(balance) + ", expected 0")
 if state_lines[struct_line].strip() != "};":
     raise SystemExit("StoreState struct terminator is missing after Favorites removal")
 
