@@ -97,12 +97,14 @@ jobs:
               raise SystemExit("Build output is a ZIP archive, not a PS4 PKG.")
           print(f"Validated raw PS4 PKG: {pkg.stat().st_size} bytes")
           PY
-          (cd dist && sha256sum PKG-Store-PS4.pkg | tee SHA256SUMS.txt && zip -0 -j PKG-Store-PS4.zip PKG-Store-PS4.pkg SHA256SUMS.txt)
+          (cd dist && sha256sum PKG-Store-PS4.pkg | tee SHA256SUMS.txt)
       - name: Upload single PKG artifact
         uses: actions/upload-artifact@v4
         with:
           name: PKG-Store-PS4
-          path: upstream/dist/PKG-Store-PS4.pkg
+          path: |
+            upstream/dist/PKG-Store-PS4.pkg
+            upstream/dist/SHA256SUMS.txt
           if-no-files-found: error
       - name: Upload raw PKG to the latest GitHub Release on main builds
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -115,7 +117,7 @@ jobs:
             echo "::warning::No GitHub Release exists yet. The validated PKG is available in this workflow's Actions artifact; create an approved release to enable automatic release uploads."
             exit 0
           fi
-          gh release upload "$tag" upstream/dist/PKG-Store-PS4.pkg upstream/dist/PKG-Store-PS4.zip upstream/dist/SHA256SUMS.txt --clobber
+          gh release upload "$tag" upstream/dist/PKG-Store-PS4.pkg upstream/dist/SHA256SUMS.txt --clobber
           echo "Uploaded raw PKG and checksum to release $tag"
       - name: Publish approved GitHub Release
         if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
@@ -135,7 +137,7 @@ jobs:
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" upstream/dist/PKG-Store-PS4.pkg upstream/dist/PKG-Store-PS4.zip upstream/dist/SHA256SUMS.txt --clobber
           else
-            gh release create "$RELEASE_TAG" upstream/dist/PKG-Store-PS4.pkg upstream/dist/PKG-Store-PS4.zip upstream/dist/SHA256SUMS.txt \
+            gh release create "$RELEASE_TAG" upstream/dist/PKG-Store-PS4.pkg upstream/dist/SHA256SUMS.txt \
               --title "PKG-Store $RELEASE_TAG" \
               --notes "Approved PKG-Store PS4 release. Installable package: PKG-Store-PS4.pkg. Verify with SHA256SUMS.txt."
           fi
