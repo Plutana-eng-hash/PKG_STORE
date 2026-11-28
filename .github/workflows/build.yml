@@ -96,7 +96,7 @@ jobs:
           patched = source[:start] + method + source[doc_start:]
           # Emit the complete underlying exception if the outer-PFS digest fails.
           old = '        pkg.Header.pfs_signed_digest = Crypto.Sha256(pkgStream, (long)pkg.Header.pfs_image_offset, 0x10000);\n        pkg.Header.pfs_image_digest = Crypto.Sha256(pkgStream, (long)pkg.Header.pfs_image_offset, (long)pkg.Header.pfs_image_size);'
-          new = '        try\n        {\n          pkg.Header.pfs_signed_digest = Crypto.Sha256(pkgStream, (long)pkg.Header.pfs_image_offset, 0x10000);\n          pkg.Header.pfs_image_digest = Crypto.Sha256(pkgStream, (long)pkg.Header.pfs_image_offset, (long)pkg.Header.pfs_image_size);\n        }\n        catch (Exception ex)\n        {\n          Console.Error.WriteLine("OUTER PFS SHA256 FAILURE: " + ex);\n          throw;\n        }'
+          new = '        try\n        {\n          Console.WriteLine("DIGEST BEGIN: pos=" + pkgStream.Position + " len=" + pkgStream.Length + " offset=" + pkg.Header.pfs_image_offset + " size=" + pkg.Header.pfs_image_size);\n          pkg.Header.pfs_signed_digest = Crypto.Sha256(pkgStream, (long)pkg.Header.pfs_image_offset, 0x10000);\n          Console.WriteLine("DIGEST SIGNED COMPLETE");\n          pkg.Header.pfs_image_digest = Crypto.Sha256(pkgStream, (long)pkg.Header.pfs_image_offset, (long)pkg.Header.pfs_image_size);\n          Console.WriteLine("DIGEST IMAGE COMPLETE");\n        }\n        catch (Exception ex)\n        {\n          Console.WriteLine("OUTER PFS SHA256 FAILURE: " + ex);\n          throw;\n        }'
           if old not in patched:
               raise SystemExit("Could not locate outer-PFS digest block; refusing diagnostic patch")
           patched = patched.replace(old, new, 1)
@@ -105,7 +105,7 @@ jobs:
           program = Path(sys.argv[1]).parents[2] / "PkgTool" / "Program.cs"
           cli = program.read_text(encoding="utf-8-sig")
           old_main = "    static void Main(string[] args)\n    {\n      Verb.Run(Verbs, args, AppDomain.CurrentDomain.FriendlyName);\n    }"
-          new_main = "    static void Main(string[] args)\n    {\n      try { Verb.Run(Verbs, args, AppDomain.CurrentDomain.FriendlyName); }\n      catch (Exception ex) { Console.Error.WriteLine(ex.ToString()); Environment.ExitCode = 1; }\n    }"
+          new_main = "    static void Main(string[] args)\n    {\n      Console.WriteLine(\"PKGTOOL DIAGNOSTICS ACTIVE\");\n      try { Verb.Run(Verbs, args, AppDomain.CurrentDomain.FriendlyName); }\n      catch (Exception ex) { Console.WriteLine(\"PKGTOOL UNHANDLED: \" + ex.ToString()); Environment.ExitCode = 1; }\n    }"
           if old_main not in cli:
               raise SystemExit("Could not locate PkgTool.Main for exception diagnostics")
           program.write_text(cli.replace(old_main, new_main, 1), encoding="utf-8")
