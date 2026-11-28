@@ -25,6 +25,7 @@ edit("src/ui/Theme.h",[
 ("constexpr float kCardPitchY = 219.0f;","constexpr float kCardPitchY = 254.0f;"),
 ("constexpr float kGridTop = 346.0f;","constexpr float kGridTop = 330.0f;")])
 edit("src/torrent.c", [("#define PIPE 8", "#define PIPE 12"), ("#define MAX_CONN 60", "#define MAX_CONN 72")])
+edit("src/ui/StoreState.h", [("static constexpr int kGridColumns = 8;", "static constexpr int kGridColumns = 6;"), ("static constexpr int kGridPage = 24;", "static constexpr int kGridPage = 18;")])
 edit("src/sources_server.cpp",[
 ("NULL_store sources","PKG-Store sources"),("#0b1a14","#080610"),("#e8f5ee","#eee6fa"),
 ("#9fc4b2","#c8bddb"),("#122a20","#170d25"),("#1f4436","#382052"),
