@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Remove the Saved navigation tab and add PS4 user/firmware identity to the header."""
+"""Remove the Saved navigation tab and load the real PS4 account avatar in the header."""
 from pathlib import Path
 import sys
 
@@ -57,22 +57,33 @@ rep("src/app/Application.cpp",
 # PS4 profile data and firmware information.
 rep("src/ui/StoreState.h",
     "    bool refreshing = false;",
-    "    bool refreshing = false;\n    std::string profileInitials = \"PS\", firmwareVersion = \"Firmware unavailable\";\n    int profileColor = 0;",
+    "    bool refreshing = false;
+    std::string profileInitials = "P", firmwareVersion = "Firmware unavailable";
+    std::string profileAvatarDirectory;
+    int profileColor = 0;",
     "profile and firmware fields")
 
 # Populate the current logged-in user's real name and user color through UserService.
 # The avatar badge uses the user's initials and PS4 profile color; no fake remote avatar is shown.
-rep("src/app/Application.cpp", "#include <cerrno>", "#include <cerrno>\n#include <cctype>", "character case conversion include")
+rep("src/app/Application.cpp", "#include <cerrno>", "#include <cerrno>\n#include <cctype>\n#include <cstdio>", "avatar path and initials includes")
 rep("src/app/Application.cpp",
     "    ui_ = std::make_unique<StoreState>(kAssets, data_, profileData, localUserId, profileName);",
     """    ui_ = std::make_unique<StoreState>(kAssets, data_, profileData, localUserId, profileName);
     {
         std::string initials;
-        for (size_t i = 0; i < ui_->profileName.size() && initials.size() < 2; ++i) {
-            if (i == 0 || ui_->profileName[i - 1] == ' ')
-                initials.push_back(static_cast<char>(std::toupper(static_cast<unsigned char>(ui_->profileName[i]))));
+        bool atWordStart = true;
+        for (unsigned char ch : ui_->profileName) {
+            if (std::isspace(ch)) { atWordStart = true; continue; }
+            if (atWordStart && initials.size() < 2)
+                initials.push_back(static_cast<char>(std::toupper(ch)));
+            atWordStart = false;
         }
-        ui_->profileInitials = initials.empty() ? ui_->profileName.substr(0, 1) : initials;
+        ui_->profileInitials = initials.empty() ? "P" : initials;
+        char avatarDirectory[160] = {};
+        std::snprintf(avatarDirectory, sizeof(avatarDirectory),
+                      "/system_data/priv/cache/profile/0x%08x",
+                      static_cast<unsigned int>(std::max(0, localUserId)));
+        ui_->profileAvatarDirectory = avatarDirectory;
         OrbisUserServiceUserColor userColor = ORBIS_USER_SERVICE_USER_COLOR_BLUE;
         if (localUserId > 0 && sceUserServiceGetUserColor(localUserId, &userColor) == 0)
             ui_->profileColor = static_cast<int>(userColor);
@@ -87,12 +98,38 @@ rep("src/app/Application.cpp",
     "read firmware and prepare active-user badge")
 rep("src/ui/StoreView.cpp",
     "    r_.roundedRect(avatar, 24.0f, kAccent);",
-    """    const Color avatarColors[] = { Color::hex(0x4e8cff), Color::hex(0xff626f), Color::hex(0x54c98b), Color::hex(0xe477bd) };
+    """    if (!profileAvatarLoaded_ && !s.profileAvatarDirectory.empty()) {
+        Image profileImage;
+        const std::string candidates[] = {
+            s.profileAvatarDirectory + "/avatar440.png",
+            s.profileAvatarDirectory + "/avatar.png",
+            s.profileAvatarDirectory + "/avatar128.png"
+        };
+        for (const auto& candidate : candidates) {
+            if (profileImage.load(candidate, 128)) {
+                profileImage.roundCorners(24.0f);
+                profileAvatar_.create(r_.backend(), profileImage, true);
+                break;
+            }
+        }
+        profileAvatarLoaded_ = true;
+    }
+    const Color avatarColors[] = { Color::hex(0x4e8cff), Color::hex(0xff626f), Color::hex(0x54c98b), Color::hex(0xe477bd) };
     const Color avatarColor = avatarColors[std::max(0, std::min(3, s.profileColor))];
-    r_.roundedRect(avatar, 24.0f, avatarColor);""",
-    "use PS4 profile color for avatar badge")
+    r_.roundedRect(avatar, 24.0f, avatarColor);
+    if (profileAvatar_.valid()) {
+        r_.imageCover(profileAvatar_, avatar);
+    } else {
+        r_.textCentered(s.profileInitials, avatar.x + avatar.w * 0.5f,
+                        ui::baseline(r_, centerY, 24), 24, kInk);
+    }
+    r_.roundedOutline(avatar, 24.0f, 2.0f, kAccentBright);""",
+    "load and draw the actual PS4 avatar image")
 
-# Add firmware beneath the active-user name in the existing PS4 profile header.
+rep("src/ui/StoreView.h",
+    "    Texture logo_;",
+    "    Texture logo_;\n    Texture profileAvatar_;\n    bool profileAvatarLoaded_ = false;",
+    "cache the real PS4 profile image");\n\n# Add firmware beneath the active-user name in the existing PS4 profile header.
 rep("src/ui/StoreView.cpp",
     'r_.text("PS4 USER " + std::to_string(s.profileId), profileX + 62.0f,',
     'r_.text("PS4 USER " + std::to_string(s.profileId), profileX + 62.0f,',
