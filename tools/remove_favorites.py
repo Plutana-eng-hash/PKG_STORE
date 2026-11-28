@@ -59,7 +59,7 @@ def remove_cpp_block(source, marker, label):
 
 state = read("src/ui/StoreState.h")
 state, n = re.subn(
-    r"enum Tab \{\s*TAB_ALL\s*=\s*0,\s*TAB_FAVORITES\s*=\s*1,\s*TAB_RECENT\s*=\s*2,\s*TAB_DOWNLOADS\s*=\s*3,\s*TAB_LIBRARY\s*=\s*4\s*\};",
+    r"enum Tab \{\s*TAB_ALL\s*=\s*0,\s*(?:TAB_FAVORITES\s*=\s*1,\s*TAB_RECENT\s*=\s*2,\s*TAB_DOWNLOADS\s*=\s*3,\s*TAB_LIBRARY\s*=\s*4|TAB_RECENT\s*=\s*1,\s*TAB_DOWNLOADS\s*=\s*2,\s*TAB_LIBRARY\s*=\s*3,\s*TAB_FAVORITES\s*=\s*4)\s*\};",
     "enum Tab { TAB_ALL = 0, TAB_RECENT = 1, TAB_DOWNLOADS = 2, TAB_LIBRARY = 3 };",
     state, count=1)
 if n != 1: raise SystemExit("Could not remove Favorites from the five-tab enum")
