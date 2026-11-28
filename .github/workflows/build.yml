@@ -42,6 +42,7 @@ jobs:
           git -C upstream checkout --detach "$UPSTREAM_REVISION"
           python3 tools/brand.py upstream
           python3 tools/fix_library_scan.py upstream
+          python3 tools/library_ux_fix.py upstream
           python3 tools/features.py upstream
           python3 tools/auto_update.py upstream
           python3 tools/profile_game.py upstream
