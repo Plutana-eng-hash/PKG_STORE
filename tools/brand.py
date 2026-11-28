@@ -31,7 +31,7 @@ edit("src/torrent.c", [
 ("queries<250", "queries<400"),
 "struct{uint32_t tx,ip;uint16_t port;int64_t sent;int used;} fl[8];", "struct{uint32_t tx,ip;uint16_t port;int64_t sent;int used;} fl[16];"),
 ("for(int s=0;s<8;s++)if(fl[s].used&&tnow-fl[s].sent>3000)", "for(int s=0;s<16;s++)if(fl[s].used&&tnow-fl[s].sent>3000)"),
-("while(inflight<8&&queries<250)", "while(inflight<16&&queries<400)"),
+("while(inflight<8&&queries<400)", "while(inflight<16&&queries<400)"),
 ("for(int s=0;s<8;s++)if(fl[s].used&&fl[s].tx==be32(tx->s)", "for(int s=0;s<16;s++)if(fl[s].used&&fl[s].tx==be32(tx->s)"),
 ("&numwant=200&compact=1", "&numwant=400&compact=1"),
 ("#define MIN_USEFUL_PEERS 5", "#define MIN_USEFUL_PEERS 8"),
