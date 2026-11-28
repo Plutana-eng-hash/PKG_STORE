@@ -7,6 +7,12 @@ PKG-Store is a GPL-3.0 derivative of NULL_store by lastrowcritic. It preserves t
 ## Build
 GitHub Actions builds on pushes, pull requests and manual dispatch. Open Actions > Build PKG-Store, run the workflow, then download the PKG-Store-PS4 artifact. The workflow checks out a pinned upstream revision, applies tools/brand.py, recolours the in-app logo artwork as well as the PS4 home-screen icon to purple, installs/caches OpenOrbis, builds the PS4 application and packages it. A successful Actions run is required before claiming a package is ready; test on a HEN-enabled console.
 
+## Updates and releases
+
+Every successful GitHub Actions build uploads a `PKG-Store-PS4` artifact containing `PKG-Store-PS4.pkg` and `SHA256SUMS.txt`. Builds do **not** create or modify a GitHub Release by default. To publish an update for the store, open **Actions → Build PKG-Store → Run workflow**, set **Publish this successful build as a GitHub Release** to true, and enter a version tag such as `v1.0.0`. Leave it false for test builds. Only an explicitly approved manual dispatch can publish or replace the package attached to a Release; pushes, tags, pull requests, and ordinary manual builds never publish releases.
+
+The PS4 update feed is the repository's GitHub Releases feed. A published release must include the exact asset name `PKG-Store-PS4.pkg`; the stable asset URL is `https://github.com/Plutana-eng-hash/PKG_STORE/releases/latest/download/PKG-Store-PS4.pkg`. The feed is empty until the first approved release is published. The current build pipeline prepares the release asset and checksum; an in-app, streamed download-and-install updater still requires console-side implementation and testing before claiming automatic self-update is available.
+
 ## PS4 worker and installation
 The standalone download worker now requests the same HEN/GoldHEN permission elevation as the service daemon before it opens the shared PS4 download queue and torrent sockets. If the permission plugin/API cannot grant access, the worker records the reason in its service log and falls back to ordinary app permissions rather than silently stopping. Downloads remain on the PS4 storage. Installing a completed `.pkg` is handled by the store's native PS4 BGFT installer path; the worker is the background downloader, not a separate PC installer. The console must remain awake and HEN active while the worker is running.
 
