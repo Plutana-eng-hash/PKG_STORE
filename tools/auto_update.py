@@ -67,8 +67,7 @@ insert = anchor + r"""
                 const std::string name = "PKG-Store-PS4.pkg";
                 size_t at = sums.find(name);
                 if (at != std::string::npos) {
-                    size_t line = sums.rfind('
-', at);
+                    size_t line = sums.rfind('\\n', at);
                     line = line == std::string::npos ? 0 : line + 1;
                     size_t end = sums.find_first_of(" \t", line);
                     if (end != std::string::npos && end - line == 64) expected = sums.substr(line, 64);
