@@ -82,10 +82,10 @@ edit("src/app/Application.cpp",[
                     ui.notice = "Auto-install paused: this catalogue entry has no verified PS4 title ID. Use the game's package options to review it.";
                     for (const auto& sibling : ui.jobs) if (sibling.gameId == job.gameId) autoInstallSeen_.insert(sibling.id);
                     autoInstallJob_ = 0;
-                    continue;
-                }
-                const std::string dir = validDownloadDir(data_, job.id, job.outputDir) ? job.outputDir : defaultDownloadDir(data_, job.id);
-                installer_->scan(job.id, dir);""","bind auto-install to catalog title ID"),
+                } else {
+                    const std::string dir = validDownloadDir(data_, job.id, job.outputDir) ? job.outputDir : defaultDownloadDir(data_, job.id);
+                    installer_->scan(job.id, dir);
+                }""","bind auto-install to catalog title ID"),
 ("""        for (const auto& pkg : ui.packages) if (pkg.jobId == autoInstallJob_) {
             ++packageCount;
             if (pkg.state == InstallState::Complete) ++completeCount;
