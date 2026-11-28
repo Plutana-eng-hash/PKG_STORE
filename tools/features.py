@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """PKG-Store preferences, adaptive discovery grid and GitHub release checker."""
 from pathlib import Path
+import os
 import sys
 root=Path(sys.argv[1]).resolve()
 
@@ -29,8 +30,9 @@ rep("src/ui/StoreState.h",
 """    int selected = 0, tab = 0, sort = 0, key = 0;
     int gridSize = 1;
     bool updateScreen = false, updateCheckRequest = false, updateChecked = false, updateAvailable = false;
-    std::string updateVersion, updateAssetURL, updateChecksumURL, updateReleaseURL, updateStatus = "Not checked yet";
-    static constexpr const char* kStoreVersion = "v0.1.4";
+    std::string updateVersion, updateAssetURL, updateChecksumURL, updateReleaseURL, updateStatus = "Checking GitHub Releases…";
+    static constexpr const char* kStoreVersion = "" + os.environ.get("STORE_VERSION", "v0.1.4") + "";
+    bool updateCheckRequest = true;
     int gridColumns() const { return gridSize == 0 ? 6 : gridSize == 2 ? 4 : 5; }
     int gridPage() const { return gridColumns() * 2; }""","grid/update state")
 rep("src/ui/StoreState.h",
@@ -165,94 +167,89 @@ needle="""    if (ui.refreshRequest) {
         ui.notice = "Refreshing the catalogue.";
     }"""
 if needle not in s: raise SystemExit("Missing catalogue refresh request handler")
-insert=needle+"""
+if '#include "../json_lite.h"' not in s:
+    s = s.replace(anchor, anchor + '\n#include "../json_lite.h"', 1)
+
+needle = """    if (ui.refreshRequest) {
+        ui.refreshRequest = false;
+        refresh_->start(ui.sourceFilter, true);
+        ui.notice = "Refreshing the catalogue.";
+    }"""
+if needle not in s:
+    raise SystemExit("Missing catalogue refresh request handler")
+insert = needle + r"""
     if (ui.updateCheckRequest) {
         ui.updateCheckRequest = false;
         std::string body;
         const std::string endpoint = "https://api.github.com/repos/Plutana-eng-hash/PKG_STORE/releases?per_page=100";
         if (!portalNetworkFetch(endpoint, body, 1024 * 1024, "https://github.com/")) {
-            ui.updateStatus = "Could not reach GitHub Releases. Check the PS4 network and try again.";
+            ui.updateStatus = "GitHub could not be reached. Check the PS4 connection and retry.";
             ui.updateChecked = true;
             ui.updateAvailable = false;
         } else {
-            auto field = [&](const std::string& source, const std::string& key, size_t from) -> std::string {
-                const std::string token = std::string(1, '"') + key + '"';
-                size_t p = source.find(token, from);
-                if (p == std::string::npos) return {};
-                p = source.find(':', p + token.size());
-                if (p == std::string::npos) return {};
-                p = source.find('"', p + 1);
-                if (p == std::string::npos) return {};
-                size_t e = source.find('"', p + 1);
-                if (e == std::string::npos) return {};
-                return source.substr(p + 1, e - p - 1);
-            };
-            // Walk releases until finding the exact raw PKG asset. This
-            // avoids false "missing" reports when the newest release is a
-            // draft/test release or has not had its package attached yet.
-            ui.updateVersion.clear();
-            ui.updateReleaseURL.clear();
-            ui.updateAssetURL.clear();
-            ui.updateChecksumURL.clear();
-            size_t assetsAt = 0;
-            while ((assetsAt = body.find("\\"assets\\"", assetsAt)) != std::string::npos) {
-                const size_t arrayStart = body.find('[', assetsAt);
-                const size_t arrayEnd = arrayStart == std::string::npos ? std::string::npos : body.find(']', arrayStart);
-                if (arrayEnd == std::string::npos) break;
-                const std::string assets = body.substr(arrayStart, arrayEnd - arrayStart + 1);
-                size_t nameAt = 0;
-                while ((nameAt = assets.find("\\"name\\"", nameAt)) != std::string::npos) {
-                    if (field(assets, "name", nameAt) == "PKG-Store-PS4.pkg") {
-                        const std::string url = field(assets, "browser_download_url", nameAt);
-                        if (!url.empty()) {
-                            const size_t tagAt = body.rfind("\\"tag_name\\"", assetsAt);
-                            ui.updateVersion = field(body, "tag_name", tagAt == std::string::npos ? 0 : tagAt);
-                            ui.updateReleaseURL = field(body, "html_url", tagAt == std::string::npos ? 0 : tagAt);
-                            ui.updateAssetURL = url;
-                            size_t checksumAt = 0;
-                            while ((checksumAt = assets.find("\\"name\\"", checksumAt)) != std::string::npos) {
-                                if (field(assets, "name", checksumAt) == "SHA256SUMS.txt") {
-                                    ui.updateChecksumURL = field(assets, "browser_download_url", checksumAt);
-                                    break;
-                                }
-                                checksumAt += 6;
-                            }
-                            break;
-                        }
-                    }
-                    nameAt += 6;
-                }
-                if (!ui.updateAssetURL.empty()) break;
-                assetsAt = arrayEnd + 1;
-            }
-            auto versionValue = [](const std::string& value) -> uint64_t {
-                uint64_t result = 0, part = 0;
-                bool digitSeen = false;
-                for (char ch : value) {
-                    if (ch >= '0' && ch <= '9') { part = std::min<uint64_t>(999, part * 10 + uint64_t(ch - '0')); digitSeen = true; }
-                    else if (ch == '.' && digitSeen) { result = result * 1000 + part; part = 0; digitSeen = false; }
-                    else if (ch == '-' || ch == '+') break;
-                }
-                return result * 1000 + part;
-            };
-            ui.updateChecked = true;
-            ui.updateAvailable = !ui.updateVersion.empty() &&
-                                  versionValue(ui.updateVersion) > versionValue(StoreState::kStoreVersion) &&
-                                  !ui.updateAssetURL.empty() && !ui.updateChecksumURL.empty();
-            if (body.find("\\"message\\": \\"Not Found\\"") != std::string::npos || ui.updateVersion.empty()) {
-                ui.updateStatus = "No published release yet. Test builds are not update releases.";
+            const json::Value releases = json::parse(body);
+            if (!releases.isArray()) {
+                ui.updateStatus = "GitHub returned an invalid release response. Retry in a moment.";
+                ui.updateChecked = true;
                 ui.updateAvailable = false;
-            } else if (ui.updateAssetURL.empty() || ui.updateChecksumURL.empty()) {
-                ui.updateStatus = "Release found, but its PKG or matching SHA256SUMS.txt asset is missing.";
-                ui.updateAvailable = false;
-            } else if (ui.updateAvailable) {
-                ui.updateStatus = "Update available: " + ui.updateVersion + ". Review the release before installing.";
             } else {
-                ui.updateStatus = "PKG-Store is up to date (" + std::string(StoreState::kStoreVersion) + ").";
+                auto versionValue = [](const std::string& value) -> uint64_t {
+                    uint64_t result = 0, part = 0;
+                    bool digitSeen = false;
+                    for (char ch : value) {
+                        if (ch >= '0' && ch <= '9') {
+                            part = std::min<uint64_t>(999, part * 10 + uint64_t(ch - '0'));
+                            digitSeen = true;
+                        } else if (ch == '.' && digitSeen) {
+                            result = result * 1000 + part;
+                            part = 0;
+                            digitSeen = false;
+                        } else if (ch == '-' || ch == '+') break;
+                    }
+                    return result * 1000 + part;
+                };
+                uint64_t bestVersion = 0;
+                ui.updateVersion.clear();
+                ui.updateReleaseURL.clear();
+                ui.updateAssetURL.clear();
+                ui.updateChecksumURL.clear();
+                for (const auto& release : releases.items) {
+                    if (release["draft"].truthy() || release["prerelease"].truthy()) continue;
+                    const std::string tag = release["tag_name"].str();
+                    const uint64_t numericVersion = versionValue(tag);
+                    if (tag.empty() || numericVersion < bestVersion) continue;
+                    const auto& assets = release["assets"];
+                    if (!assets.isArray()) continue;
+                    std::string pkgURL, checksumURL;
+                    for (const auto& asset : assets.items) {
+                        const std::string name = asset["name"].str();
+                        const std::string url = asset["browser_download_url"].str();
+                        if (name == "PKG-Store-PS4.pkg") pkgURL = url;
+                        else if (name == "SHA256SUMS.txt") checksumURL = url;
+                    }
+                    if (pkgURL.empty() || checksumURL.empty() || numericVersion < bestVersion) continue;
+                    bestVersion = numericVersion;
+                    ui.updateVersion = tag;
+                    ui.updateReleaseURL = release["html_url"].str();
+                    ui.updateAssetURL = pkgURL;
+                    ui.updateChecksumURL = checksumURL;
+                }
+                ui.updateChecked = true;
+                ui.updateAvailable = !ui.updateVersion.empty() &&
+                    bestVersion > versionValue(StoreState::kStoreVersion);
+                if (ui.updateVersion.empty()) {
+                    ui.updateStatus = "No published release has both the PS4 PKG and matching checksum file.";
+                    ui.updateAvailable = false;
+                } else if (ui.updateAvailable) {
+                    ui.updateStatus = "Update available: " + ui.updateVersion + ". Press X to download and verify it.";
+                } else {
+                    ui.updateStatus = "Up to date (" + std::string(StoreState::kStoreVersion) + "). Latest release: " + ui.updateVersion + ".";
+                }
             }
         }
     }
 """
+
 p.write_text(s.replace(needle,insert,1),encoding="utf-8",newline="\n")
 print("Added saved grid layouts and live GitHub release checking.")
 
