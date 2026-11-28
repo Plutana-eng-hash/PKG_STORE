@@ -111,8 +111,8 @@ jobs:
           set -euo pipefail
           tag="$(gh release list --limit 1 --json tagName --jq '.[0].tagName')"
           if [ -z "$tag" ] || [ "$tag" = "null" ]; then
-            echo "::error::No GitHub Release exists yet. Publish one manually once, then main builds will refresh its PKG asset."
-            exit 1
+            echo "::warning::No GitHub Release exists yet. The validated PKG is available in this workflow's Actions artifact; create an approved release to enable automatic release uploads."
+            exit 0
           fi
           gh release upload "$tag" upstream/dist/PKG-Store-PS4.pkg upstream/dist/PKG-Store-PS4.zip upstream/dist/SHA256SUMS.txt --clobber
           echo "Uploaded raw PKG and checksum to release $tag"
