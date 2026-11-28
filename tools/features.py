@@ -169,8 +169,8 @@ insert=needle+"""
     if (ui.updateCheckRequest) {
         ui.updateCheckRequest = false;
         std::string body;
-        const std::string endpoint = "https://api.github.com/repos/Plutana-eng-hash/PKG_STORE/releases?per_page=1";
-        if (!portalNetworkFetch(endpoint, body, 256 * 1024, "https://github.com/")) {
+        const std::string endpoint = "https://api.github.com/repos/Plutana-eng-hash/PKG_STORE/releases?per_page=100";
+        if (!portalNetworkFetch(endpoint, body, 1024 * 1024, "https://github.com/")) {
             ui.updateStatus = "Could not reach GitHub Releases. Check the PS4 network and try again.";
             ui.updateChecked = true;
             ui.updateAvailable = false;
@@ -187,10 +187,35 @@ insert=needle+"""
                 if (e == std::string::npos) return {};
                 return source.substr(p + 1, e - p - 1);
             };
-            ui.updateVersion = field(body, "tag_name", 0);
-            ui.updateReleaseURL = field(body, "html_url", 0);
-            const size_t asset = body.find("\\"name\\": \\"PKG-Store-PS4.pkg\\"");
-            ui.updateAssetURL = asset == std::string::npos ? std::string() : field(body, "browser_download_url", asset);
+            // Walk releases until finding the exact raw PKG asset. This
+            // avoids false "missing" reports when the newest release is a
+            // draft/test release or has not had its package attached yet.
+            ui.updateVersion.clear();
+            ui.updateReleaseURL.clear();
+            ui.updateAssetURL.clear();
+            size_t assetsAt = 0;
+            while ((assetsAt = body.find("\\"assets\\"", assetsAt)) != std::string::npos) {
+                const size_t arrayStart = body.find('[', assetsAt);
+                const size_t arrayEnd = arrayStart == std::string::npos ? std::string::npos : body.find(']', arrayStart);
+                if (arrayEnd == std::string::npos) break;
+                const std::string assets = body.substr(arrayStart, arrayEnd - arrayStart + 1);
+                size_t nameAt = 0;
+                while ((nameAt = assets.find("\\"name\\"", nameAt)) != std::string::npos) {
+                    if (field(assets, "name", nameAt) == "PKG-Store-PS4.pkg") {
+                        const std::string url = field(assets, "browser_download_url", nameAt);
+                        if (!url.empty()) {
+                            const size_t tagAt = body.rfind("\\"tag_name\\"", assetsAt);
+                            ui.updateVersion = field(body, "tag_name", tagAt == std::string::npos ? 0 : tagAt);
+                            ui.updateReleaseURL = field(body, "html_url", tagAt == std::string::npos ? 0 : tagAt);
+                            ui.updateAssetURL = url;
+                            break;
+                        }
+                    }
+                    nameAt += 6;
+                }
+                if (!ui.updateAssetURL.empty()) break;
+                assetsAt = arrayEnd + 1;
+            }
             ui.updateChecked = true;
             ui.updateAvailable = !ui.updateVersion.empty() && ui.updateVersion != StoreState::kStoreVersion && !ui.updateAssetURL.empty();
             if (body.find("\\"message\\": \\"Not Found\\"") != std::string::npos || ui.updateVersion.empty()) {
