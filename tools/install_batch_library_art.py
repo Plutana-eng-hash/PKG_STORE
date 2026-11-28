@@ -87,30 +87,15 @@ patch("src/ui/StoreView.cpp",
 """    dialogHints(frame, { { { Key::Cross }, tr("Install selected package") }, { { Key::Circle }, tr("Close") } });""",
 """    dialogHints(frame, { { { Key::Cross }, tr("Install selected") }, { { Key::Triangle }, tr("Install all") }, { { Key::Circle }, tr("Close") } });""", "install all hint")
 
-# The Library uses the same catalogue cover cache as Discover whenever a
-# matching title ID exists, and falls back to the installed app icon otherwise.
+# Each installed application loads its own icon0.png. Do not substitute
+# catalogue art here: a title-ID/cache collision can paint Cuphead (or any
+# other game's cover) onto unrelated entries. PKG files use a neutral mark.
 patch("src/ui/StoreView.cpp",
 """        const Rect art(card.x+12,card.y+12,card.w-24,178);
         const std::string cacheKey=app.titleId.empty()?app.pkgPath:app.titleId;""",
 """        const Rect art(card.x+12,card.y+12,card.w-24,178);
-        const Cover* catalogueCover=nullptr;
-        if(!app.titleId.empty()) {
-            for(const auto& game:s.games) {
-                const GameText info=textOf(s,game);
-                if(info.titleId==app.titleId) { catalogueCover=covers_.get(game,info.titleId,-1); break; }
-            }
-        }
-        const std::string cacheKey=app.titleId.empty()?app.pkgPath:app.titleId;""", "catalogue cover lookup")
-
-patch("src/ui/StoreView.cpp",
-"""        if(found!=libraryIcons_.end()&&found->second.valid()) r_.imageCover(found->second,art);
-        else {""",
-"""        // Installed titles must use their own local sce_sys/icon0.png first.
-        // A catalogue cover is only a fallback, never a replacement for the
-        // icon shipped with the actual installed application.
-        if(found!=libraryIcons_.end()&&found->second.valid()) r_.imageCover(found->second,art);
-        else if(catalogueCover && catalogueCover->texture.valid()) r_.imageCover(catalogueCover->texture,art);
-        else {""", "catalogue cover rendering")
+        const std::string cacheKey=app.kind=="PKG" ? app.pkgPath : app.appPath;""",
+"unique per-app icon cache key")
 
 # Match Discover's 6-column density, two rows per page, and page indicator.
 patch("src/ui/StoreView.cpp",
