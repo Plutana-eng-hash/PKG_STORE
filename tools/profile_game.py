@@ -67,10 +67,9 @@ edit("src/app/Application.h",[
 ("    std::string autoInstallTitle_;","    std::string autoInstallTitle_;\n    std::string autoInstallTitleId_;","remember target title ID")
 ])
 edit("src/app/Application.cpp",[
-("""                autoInstallSubmitted_ = false;
-                const std::string dir = validDownloadDir(data_, job.id, job.outputDir) ? job.outputDir : defaultDownloadDir(data_, job.id);
-                installer_->scan(job.id, dir);""",
-"""                autoInstallTitle_ = job.title;
+("                autoInstallJob_ = job.id;\n                autoInstallSubmitted_ = false;",
+"""                autoInstallJob_ = job.id;
+                autoInstallTitle_ = job.title;
                 Game listing = ui.downloadListing(job);
                 autoInstallTitleId_ = describe(listing).titleId;
                 const auto knownTitle = ui.displayTitleIds.find(job.gameId);
@@ -81,10 +80,9 @@ edit("src/app/Application.cpp",[
                     ui.notice = "Auto-install paused: this catalogue entry has no verified PS4 title ID. Use the game's package options to review it.";
                     for (const auto& sibling : ui.jobs) if (sibling.gameId == job.gameId) autoInstallSeen_.insert(sibling.id);
                     autoInstallJob_ = 0;
-                } else {
-                    const std::string dir = validDownloadDir(data_, job.id, job.outputDir) ? job.outputDir : defaultDownloadDir(data_, job.id);
-                    installer_->scan(job.id, dir);
                 }""","bind auto-install to catalog title ID"),
+("""                installer_->scan(job.id, dir);""",
+ """                if (!autoInstallTitleId_.empty()) installer_->scan(job.id, dir);""","guard title-safe package scan"),
 ("""        for (const auto& pkg : ui.packages) if (pkg.jobId == autoInstallJob_) {
             ++packageCount;
             if (pkg.state == InstallState::Complete) ++completeCount;
