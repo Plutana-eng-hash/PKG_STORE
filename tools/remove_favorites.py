@@ -98,7 +98,7 @@ if test_path.exists():
 # The upstream struct's closing brace is indented; match indentation explicitly.
 state, terminators = re.subn(
     r"\n[ \t]*}(?:[ \t]*\n)+[ \t]*} // namespace ns[ \t]*\n?$",
-    "\\n};\\n\\n} // namespace ns\\n",
+    "\n};\n\n} // namespace ns\n",
     state, count=1)
 if terminators != 1 or not re.search(
         r"\n[ \t]*};[ \t]*\n[ \t]*} // namespace ns[ \t]*\n?$", state):
