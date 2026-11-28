@@ -150,18 +150,56 @@ edit("src/app/Application.cpp", [
 "    if (downloads_->snapshot(downloadVersion_, ui.jobs)) {\n        ui.hideDeletedJobs();\n    }\n    // The normal download workers automatically promote the next queued job as\n    // soon as a slot is free. Auto-install is deliberately serialized separately.\n    if (ui.autoInstall && autoInstallJob_ == 0 && !ui.installPicker && !ui.installLoading && installerReady_) {\n        for (const auto& job : ui.jobs) {\n            if (job.state == DownloadState::Complete && !autoInstallSeen_.count(job.id)) {\n                autoInstallSeen_.insert(job.id);\n                autoInstallJob_ = job.id;\n                autoInstallSubmitted_ = false;\n                const std::string dir = validDownloadDir(data_, job.id, job.outputDir) ? job.outputDir : defaultDownloadDir(data_, job.id);\n                installer_->scan(job.id, dir);\n                break;\n            }\n        }\n    }\n    if (autoInstallJob_ > 0 && !ui.installLoading && !ui.installPicker) {\n        std::vector<const InstallPackage*> ready;\n        bool finished = false;\n        for (const auto& pkg : ui.packages) if (pkg.jobId == autoInstallJob_) {\n            if (pkg.state == InstallState::Complete) finished = true;\n            else if (pkg.state == InstallState::Ready) ready.push_back(&pkg);\n        }\n        if (!autoInstallSubmitted_) {\n            if (ready.size() == 1) {\n                installer_->submit(ready.front()->path);\n                autoInstallSubmitted_ = true;\n                ui.notice = \"Download complete. Installing \" + ready.front()->name + \"…\";\n            } else if (ready.size() > 1) {\n                ui.notice = \"Download complete, but contains multiple PKGs. Open Downloads and choose Install manually.\";\n                autoInstallJob_ = 0;\n            } else if (!ui.installError.empty()) {\n                ui.notice = \"Auto-install could not scan this download: \" + ui.installError;\n                autoInstallJob_ = 0;\n            }\n        } else if (finished) {\n            ui.addInstallNotification(ready.empty() ? \"Package\" : ready.front()->name);\n            autoInstallJob_ = 0;\n            autoInstallSubmitted_ = false;\n        }\n    }")
 ]);
 
-# Start the installer lazily when auto-install is enabled, and queue every
-# package from a download in stable base-before-patch order.
+
+# Start the installer lazily when the option is enabled, and run each scanned
+# package through the existing PS4 installer queue in base-before-patch order.
 edit("src/app/Application.h", [
 ("    bool autoInstallSubmitted_ = false;", "    bool autoInstallSubmitted_ = false;\n    std::string autoInstallTitle_;")
 ]);
 edit("src/app/Application.cpp", [
 ("    if (installerReady_) {\n        installer_->snapshot(installVersion_, ui.packages, ui.installLoading, ui.installError);",
-"    if (ui.autoInstall && !installerReady_) installerReady_ = installer_->start();\n    if (installerReady_) {\n        installer_->snapshot(installVersion_, ui.packages, ui.installLoading, ui.installError);"),
+ "    if (ui.autoInstall && !installerReady_) installerReady_ = installer_->start();\n    if (installerReady_) {\n        installer_->snapshot(installVersion_, ui.packages, ui.installLoading, ui.installError);"),
 ("                autoInstallJob_ = job.id;\n                autoInstallSubmitted_ = false;",
-"                autoInstallJob_ = job.id;\n                autoInstallTitle_ = job.title;\n                autoInstallSubmitted_ = false;"),
-("        std::vector<const InstallPackage*> ready;\n        bool finished = false;\n        for (const auto& pkg : ui.packages) if (pkg.jobId == autoInstallJob_) {\n            if (pkg.state == InstallState::Complete) finished = true;\n            else if (pkg.state == InstallState::Ready) ready.push_back(&pkg);\n        }\n        if (!autoInstallSubmitted_) {\n            if (ready.size() == 1) {\n                installer_->submit(ready.front()->path);\n                autoInstallSubmitted_ = true;\n                ui.notice = \"Download complete. Installing \" + ready.front()->name + \"…\";\n            } else if (ready.size() > 1) {\n                ui.notice = \"Download complete, but contains multiple PKGs. Open Downloads and choose Install manually.\";\n                autoInstallJob_ = 0;\n            } else if (!ui.installError.empty()) {\n                ui.notice = \"Auto-install could not scan this download: \" + ui.installError;\n                autoInstallJob_ = 0;\n            }\n        } else if (finished) {\n            ui.addInstallNotification(ready.empty() ? \"Package\" : ready.front()->name);\n            autoInstallJob_ = 0;\n            autoInstallSubmitted_ = false;\n        }",
-"        std::vector<const InstallPackage*> ready;\n        int packageCount = 0, completeCount = 0;\n        bool failed = false;\n        for (const auto& pkg : ui.packages) if (pkg.jobId == autoInstallJob_) {\n            ++packageCount;\n            if (pkg.state == InstallState::Complete) ++completeCount;\n            else if (pkg.state == InstallState::Ready) ready.push_back(&pkg);\n            else if (pkg.state == InstallState::Error || pkg.state == InstallState::Unavailable) failed = true;\n        }\n        if (!autoInstallSubmitted_) {\n            if (!ready.empty()) {\n                std::stable_sort(ready.begin(), ready.end(), [](const InstallPackage* a, const InstallPackage* b) { return !a->patch && b->patch; });\n                for (const auto* pkg : ready) installer_->submit(pkg->path);\n                autoInstallSubmitted_ = true;\n                ui.notice = \"Download complete. Queued \" + std::to_string(ready.size()) + \" package(s) for installation.\";\n            } else if (packageCount > 0 && completeCount == packageCount) {
+ "                autoInstallJob_ = job.id;\n                autoInstallTitle_ = job.title;\n                autoInstallSubmitted_ = false;"),
+("""        std::vector<const InstallPackage*> ready;
+        bool finished = false;
+        for (const auto& pkg : ui.packages) if (pkg.jobId == autoInstallJob_) {
+            if (pkg.state == InstallState::Complete) finished = true;
+            else if (pkg.state == InstallState::Ready) ready.push_back(&pkg);
+        }
+        if (!autoInstallSubmitted_) {
+            if (ready.size() == 1) {
+                installer_->submit(ready.front()->path);
+                autoInstallSubmitted_ = true;
+                ui.notice = "Download complete. Installing " + ready.front()->name + "…";
+            } else if (ready.size() > 1) {
+                ui.notice = "Download complete, but contains multiple PKGs. Open Downloads and choose Install manually.";
+                autoInstallJob_ = 0;
+            } else if (!ui.installError.empty()) {
+                ui.notice = "Auto-install could not scan this download: " + ui.installError;
+                autoInstallJob_ = 0;
+            }
+        } else if (finished) {
+            ui.addInstallNotification(ready.empty() ? "Package" : ready.front()->name);
+            autoInstallJob_ = 0;
+            autoInstallSubmitted_ = false;
+        }""",
+"""        std::vector<const InstallPackage*> ready;
+        int packageCount = 0, completeCount = 0;
+        bool failed = false;
+        for (const auto& pkg : ui.packages) if (pkg.jobId == autoInstallJob_) {
+            ++packageCount;
+            if (pkg.state == InstallState::Complete) ++completeCount;
+            else if (pkg.state == InstallState::Ready) ready.push_back(&pkg);
+            else if (pkg.state == InstallState::Error || pkg.state == InstallState::Unavailable) failed = true;
+        }
+        if (!autoInstallSubmitted_) {
+            if (!ready.empty()) {
+                std::stable_sort(ready.begin(), ready.end(), [](const InstallPackage* a, const InstallPackage* b) { return !a->patch && b->patch; });
+                for (const auto* pkg : ready) installer_->submit(pkg->path);
+                autoInstallSubmitted_ = true;
+                ui.notice = "Download complete. Queued " + std::to_string(ready.size()) + " package(s) for installation.";
+            } else if (packageCount > 0 && completeCount == packageCount) {
                 ui.addInstallNotification(autoInstallTitle_);
                 autoInstallJob_ = 0;
                 autoInstallSubmitted_ = false;
@@ -169,5 +207,18 @@ edit("src/app/Application.cpp", [
             } else if (failed) {
                 ui.notice = "An automatic package installation failed. Check the install details in Downloads.";
                 autoInstallJob_ = 0;
-            } else if (!ui.installError.empty() || packageCount == 0) {\n                ui.notice = \"Auto-install could not scan this download: \" + (ui.installError.empty() ? std::string(\"No installable PKG was found.\") : ui.installError);\n                autoInstallJob_ = 0;\n            }\n        } else if (failed) {\n            ui.notice = \"An automatic package installation failed. Check the install details in Downloads.\";\n            autoInstallJob_ = 0;\n            autoInstallSubmitted_ = false;\n        } else if (packageCount > 0 && completeCount == packageCount) {\n            ui.addInstallNotification(autoInstallTitle_);\n            autoInstallJob_ = 0;\n            autoInstallSubmitted_ = false;\n            autoInstallTitle_.clear();\n        }")
+            } else if (!ui.installError.empty() || packageCount == 0) {
+                ui.notice = "Auto-install could not scan this download: " + (ui.installError.empty() ? std::string("No installable PKG was found.") : ui.installError);
+                autoInstallJob_ = 0;
+            }
+        } else if (failed) {
+            ui.notice = "An automatic package installation failed. Check the install details in Downloads.";
+            autoInstallJob_ = 0;
+            autoInstallSubmitted_ = false;
+        } else if (packageCount > 0 && completeCount == packageCount) {
+            ui.addInstallNotification(autoInstallTitle_);
+            autoInstallJob_ = 0;
+            autoInstallSubmitted_ = false;
+            autoInstallTitle_.clear();
+        }""")
 ]);
