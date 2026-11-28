@@ -80,13 +80,37 @@ jobs:
         run: |
           mkdir -p dist
           cp build/PKG-Store-test.pkg dist/PKG-Store-PS4.pkg
-          (cd dist && sha256sum *.pkg | tee SHA256SUMS.txt)
+          python3 - <<'PY'
+          from pathlib import Path
+          pkg = Path("dist/PKG-Store-PS4.pkg")
+          with pkg.open("rb") as f:
+              magic = f.read(4)
+          if magic != bytes.fromhex("7f434e54"):
+              raise SystemExit(f"Build output is not a raw PS4 PKG (header={magic.hex()}); refusing to upload it.")
+          if magic.startswith(b"PK"):
+              raise SystemExit("Build output is a ZIP archive, not a PS4 PKG.")
+          print(f"Validated raw PS4 PKG: {pkg.stat().st_size} bytes")
+          PY
+          (cd dist && sha256sum PKG-Store-PS4.pkg | tee SHA256SUMS.txt)
       - name: Upload single PKG artifact
         uses: actions/upload-artifact@v4
         with:
           name: PKG-Store-PS4
           path: upstream/dist/PKG-Store-PS4.pkg
           if-no-files-found: error
+      - name: Upload raw PKG to the latest GitHub Release on main builds
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$(gh release list --limit 1 --json tagName --jq '.[0].tagName')"
+          if [ -z "$tag" ] || [ "$tag" = "null" ]; then
+            echo "::error::No GitHub Release exists yet. Publish one manually once, then main builds will refresh its PKG asset."
+            exit 1
+          fi
+          gh release upload "$tag" upstream/dist/PKG-Store-PS4.pkg upstream/dist/SHA256SUMS.txt --clobber
+          echo "Uploaded raw PKG and checksum to release $tag"
       - name: Publish approved GitHub Release
         if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
         env:
