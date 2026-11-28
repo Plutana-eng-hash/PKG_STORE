@@ -82,7 +82,12 @@ rep("src/app/Application.cpp",
         ui.enqueueRequest = false;
         int queued = 0;
         std::string lastError;
-        for (int index : ui.sourceSelectedItems) {
+        std::vector<int> ordered;
+        if (ui.sourceMainIndex >= 0 && ui.sourceSelectedItems.count(ui.sourceMainIndex))
+            ordered.push_back(ui.sourceMainIndex);
+        for (int index : ui.sourceSelectedItems)
+            if (index != ui.sourceMainIndex) ordered.push_back(index);
+        for (int index : ordered) {
             if (index < 0 || index >= int(ui.sources.size())) continue;
             std::string reason;
             if (downloads_->enqueue(ui.downloadGame, ui.sources[index], reason)) ++queued;
