@@ -88,21 +88,21 @@ f=f.replace("    const int count = static_cast<int>(s.visible.size());","""    c
     const float gridHeight = (gridRows - 1) * cardPitchY + cardH;
     const int count = static_cast<int>(s.visible.size());""")
 for a,b in [
-("s.selected / kGridColumns","s.selected / gridColumns"),
-("(count + kGridColumns - 1) / kGridColumns","(count + gridColumns - 1) / gridColumns"),
-("(row / kGridRows) * kGridRows","(row / gridRows) * gridRows"),
-("firstRow + kGridRows + 2","firstRow + gridRows + 2"),
-("gridTopRow_ * kGridColumns","gridTopRow_ * gridColumns"),
-("place < kGridColumns * kGridRows","place < gridColumns * gridRows"),
-("column < kGridColumns","column < gridColumns"),
-("gridRow * kGridColumns + column","gridRow * gridColumns + column"),
-("kCardW + kCardGapX","cardW + gridGap"),
-", kCardW, kCardH);",", cardW, cardH);"),
-("rows > kGridRows","rows > gridRows"),
-("kGridTop, 4.0f, kGridHeight","kGridTop, 4.0f, gridHeight"),
-("track.h * kGridRows / static_cast<float>(rows)","track.h * gridRows / static_cast<float>(rows)"),
-("rows - kGridRows","rows - gridRows")
-]:
+    ("s.selected / kGridColumns", "s.selected / gridColumns"),
+    ("(count + kGridColumns - 1) / kGridColumns", "(count + gridColumns - 1) / gridColumns"),
+    ("(row / kGridRows) * kGridRows", "(row / gridRows) * gridRows"),
+    ("firstRow + kGridRows + 2", "firstRow + gridRows + 2"),
+    ("gridTopRow_ * kGridColumns", "gridTopRow_ * gridColumns"),
+    ("place < kGridColumns * kGridRows", "place < gridColumns * gridRows"),
+    ("column < kGridColumns", "column < gridColumns"),
+    ("gridRow * kGridColumns + column", "gridRow * gridColumns + column"),
+    ("kCardW + kCardGapX", "cardW + gridGap"),
+    (", kCardW, kCardH);", ", cardW, cardH);"),
+    ("rows > kGridRows", "rows > gridRows"),
+    ("kGridTop, 4.0f, kGridHeight", "kGridTop, 4.0f, gridHeight"),
+    ("track.h * kGridRows / static_cast<float>(rows)", "track.h * gridRows / static_cast<float>(rows)"),
+    ("rows - kGridRows", "rows - gridRows"),
+]
     f=f.replace(a,b)
 s=s[:start]+f+s[end:]
 s=s.replace("StoreState::kGridPage - 1) / StoreState::kGridPage","s.gridPage() - 1) / s.gridPage()")
