@@ -70,6 +70,7 @@ rep("src/app/Application.cpp",
     """    ui_ = std::make_unique<StoreState>(kAssets, data_, profileData, localUserId, profileName);
     {
         std::string initials;
+        int initialCount = 0;
         bool atWordStart = true;
         for (size_t i = 0; i < ui_->profileName.size();) {
             const unsigned char lead = static_cast<unsigned char>(ui_->profileName[i]);
@@ -78,16 +79,17 @@ rep("src/app/Application.cpp",
             if (bytes == 1 && std::isspace(lead)) {
                 atWordStart = true;
             } else {
-                if (atWordStart && initials.size() < 8) {
+                if (atWordStart && initialCount < 2) {
                     if (bytes == 1)
                         initials.push_back(static_cast<char>(std::toupper(lead)));
                     else
                         initials.append(ui_->profileName, i, bytes);
+                    ++initialCount;
                 }
                 atWordStart = false;
             }
             i += bytes;
-            if (initials.size() >= 2 && initials.find_first_of("\\x80\\x81\\x82\\x83") == std::string::npos) break;
+            if (initialCount == 2) break;
         }
         ui_->profileInitials = initials.empty() ? "P" : initials;
         char avatarDirectory[160] = {};
