@@ -231,3 +231,60 @@ edit("src/ui/StoreState.h", [
  """                                 "\\nofficial-art=" + (officialArt ? "1" : "0") + "\\ndebrid=" + std::to_string(debrid) +
                                  "\\nauto-install=" + (autoInstall ? "1" : "0") + "\\n";""")
 ]);
+
+
+# PKG-Store visual refresh: a wider, calmer 5x2 discovery shelf, richer violet/ice
+# accents, and explicit external-drive labels. The upstream already validates USB
+# mount points and writable destinations before changing the persistent download path.
+edit("src/ui/Theme.h", [
+("constexpr Color kMuted = Color::hex(0xc8bddb);","constexpr Color kMuted = Color::hex(0xb8b1d0);"),
+("constexpr Color kDim = Color::hex(0x827493);","constexpr Color kDim = Color::hex(0x77718f);"),
+("constexpr Color kAccent = Color::hex(0x9b5cff);","constexpr Color kAccent = Color::hex(0x9257ff);"),
+("constexpr Color kAccentBright = Color::hex(0xc49aff);","constexpr Color kAccentBright = Color::hex(0x72e4ff);"),
+("constexpr Color kGlow = Color(0.48f, 0.20f, 0.88f);","constexpr Color kGlow = Color(0.34f, 0.12f, 0.72f);"),
+("constexpr Color kPanel = Color(0.055f, 0.025f, 0.095f, 0.97f);","constexpr Color kPanel = Color(0.035f, 0.025f, 0.085f, 0.98f);"),
+("constexpr int kGridColumns = 6;","constexpr int kGridColumns = 5;"),
+("constexpr int kGridRows = 2;","constexpr int kGridRows = 2;"),
+("constexpr float kCardW = 252.0f;","constexpr float kCardW = 290.0f;"),
+("constexpr float kCardH = 246.0f;","constexpr float kCardH = 246.0f;"),
+("constexpr float kCardGapX = 24.0f;","constexpr float kCardGapX = 34.0f;"),
+("constexpr float kCardPitchY = 278.0f;","constexpr float kCardPitchY = 282.0f;"),
+("constexpr float kGridTop = 370.0f;","constexpr float kGridTop = 370.0f;"),
+("constexpr float kFocusSpeed = 16.0f;","constexpr float kFocusSpeed = 12.5f;"),
+("constexpr float kScrollSpeed = 12.0f;","constexpr float kScrollSpeed = 9.0f;"),
+("constexpr float kFadeSpeed = 9.0f;","constexpr float kFadeSpeed = 8.0f;")
+]);
+edit("src/ui/StoreState.h", [
+("static constexpr int kGridColumns = 6;","static constexpr int kGridColumns = 5;"),
+("static constexpr int kGridPage = 12;","static constexpr int kGridPage = 10;"),
+("""    std::string downloadLocationName() const {
+        return downloadBase==data?"Internal storage":englishText(downloadBase,"Selected folder");
+    }""",
+"""    std::string downloadLocationName() const {
+        if (downloadBase == data || downloadBase == "/data") return "Internal storage";
+        if (downloadBase.compare(0, 8, "/mnt/usb") == 0 && downloadBase.size() > 8)
+            return "USB external drive " + downloadBase.substr(8, 1);
+        return englishText(downloadBase, "Selected folder");
+    }"""),
+('folderChoices.push_back({"USB "+std::to_string(port),path});','folderChoices.push_back({"USB "+std::to_string(port)+"  ·  External drive",path});')
+]);
+edit("src/ui/StoreView.cpp", [
+('r_.textFit(tr("New downloads will use this location. Existing jobs stay where they are."), x, frame.y + 120.0f,\n               kFontSmall, kMuted, width);',
+ 'r_.textFit(tr("Choose internal storage or a connected USB drive. New downloads use this folder; existing jobs stay put."), x, frame.y + 120.0f,\n               kFontSmall, kMuted, width);'),
+('r_.textFit(s.browseFolder, x, frame.y + 684, kFontBody, kDim, width);',
+ 'r_.textFit(s.browseFolder, x, frame.y + 684, kFontBody, kAccentBright, width);'),
+('const Rect frame = dialog(1100, 840, tr("Choose download location"));',
+ 'const Rect frame = dialog(1100, 840, tr("Choose download destination"));')
+]);
+edit("tools/build_icons.py", [
+("top, bottom = (9, 4, 18), (42, 15, 72)","top, bottom = (5, 7, 22), (48, 18, 88)"),
+("    image.alpha_composite(bag, (87, 22))",
+"""    image.alpha_composite(bag, (87, 22))
+    # A slimmer neon frame and ice-blue orbit make this revision distinct
+    # from the previous violet shopping-bag mark.
+    frame = ImageDraw.Draw(image)
+    frame.rounded_rectangle((26, 20, 486, 486), radius=76, outline=(158, 112, 255, 150), width=4)
+    frame.arc((70, 66, 442, 438), 205, 326, fill=(92, 220, 255, 155), width=5)
+    frame.polygon([(410, 82), (418, 100), (436, 108), (418, 116), (410, 134), (402, 116), (384, 108), (402, 100)],
+                  fill=(176, 242, 255, 225))""")
+]);
