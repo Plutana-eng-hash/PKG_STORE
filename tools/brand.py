@@ -91,6 +91,11 @@ edit("src/debrid.cpp", [
      'constexpr const char* kAgent = "NULL_store";')
 ])
 
+# Keep the host assertion aligned with the intentionally rebranded sources page.
+edit("tests/test_sources_server.cpp", [
+    ('NULL_store sources', 'PKG-Store sources')
+])
+
 edit("tools/build_icons.py",[
 ("from PIL import Image, ImageDraw, ImageFont, ImageFilter","from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps"),
 ("bag = Image.open(SOURCE).convert(\"RGBA\")","bag = Image.open(SOURCE).convert(\"RGBA\")\n    # Recolour the source logo used inside the app, not just icon0.png.\n    alpha = bag.getchannel(\"A\")\n    bag = ImageOps.colorize(ImageOps.grayscale(bag.convert(\"RGB\")), black=(30, 10, 48), white=(225, 204, 255)).convert(\"RGBA\")\n    bag.putalpha(alpha)\n    # New PKG-Store insignia: preserve the bag silhouette, add a fine violet frame and glints.\n    mark = ImageDraw.Draw(bag)\n    w, h = bag.size\n    edge = max(2, min(w, h) // 48)\n    inset = max(4, min(w, h) // 20)\n    mark.rounded_rectangle((inset, inset, w-inset, h-inset), radius=min(w, h)//7, outline=(190, 145, 255, 205), width=edge)\n    sx, sy = int(w * 0.79), int(h * 0.23)\n    r = max(3, min(w, h) // 22)\n    mark.polygon([(sx, sy-r*2), (sx+r//2, sy-r//2), (sx+r*2, sy), (sx+r//2, sy+r//2), (sx, sy+r*2), (sx-r//2, sy+r//2), (sx-r*2, sy), (sx-r//2, sy-r//2)], fill=(230, 211, 255, 235))\n    sx2, sy2 = int(w * 0.20), int(h * 0.76)\n    mark.ellipse((sx2-r//2, sy2-r//2, sx2+r//2, sy2+r//2), fill=(174, 120, 255, 230))\n    bag.save(SOURCE, format=\"PNG\", optimize=True)"),
