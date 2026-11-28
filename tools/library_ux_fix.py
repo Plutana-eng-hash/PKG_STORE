@@ -35,18 +35,8 @@ replace("src/ui/StoreState.h",
             out.push_back(std::move(item));''',
 "read verified PKG title IDs and package type")
 
-# L1/R1 mean previous/next Library page while browsing the Library. On all
-# other tabs they retain their original previous/next-tab behavior.
-replace("src/app/Application.cpp",
-'''        if (pad_.pressed(binding.button)) {
-            ui.action(binding.action);
-        }''',
-'''        if (pad_.pressed(binding.button)) {
-            Action action = binding.action;
-            if (ui.tab == TAB_LIBRARY && binding.button == BtnL1) action = PAGE_PREV;
-            if (ui.tab == TAB_LIBRARY && binding.button == BtnR1) action = PAGE_NEXT;
-            ui.action(action);
-        }''',
-"make L1/R1 navigate Library pages")
+# Bumpers are reserved for tab selection on every screen. L2/R2 remain
+# the page-navigation triggers, including while the Library is selected.
+
 
 print("Library package metadata and shoulder-button navigation patched.")
