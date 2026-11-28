@@ -95,13 +95,16 @@ if test_path.exists():
     test_path.write_text(test_source.replace(obsolete, "", 1), encoding="utf-8", newline="\n")
 
 # Keep the enclosing StoreState declaration syntactically complete after removals.
-# The StoreState struct must end with a semicolon immediately before the namespace.
-state, terminators = re.subn(
-    r"\n([ \t]*)}(?=(?:[ \t]*\n)+[ \t]*} // namespace ns[ \t]*\n?$)",
-    r"\n\1};",
-    state, count=1)
-if not re.search(
-        r"\n[ \t]*};[ \t]*\n(?:[ \t]*\n)*[ \t]*} // namespace ns[ \t]*\n?$", state):
+# Close the final StoreState brace before the namespace, independent of blank lines.
+namespace_pos = state.rfind("} // namespace ns")
+if namespace_pos < 0:
+    raise SystemExit("StoreState namespace terminator is missing")
+brace_pos = state.rfind("}", 0, namespace_pos)
+if brace_pos < 0:
+    raise SystemExit("StoreState closing brace is missing")
+if not state[brace_pos + 1:namespace_pos].lstrip().startswith(";"):
+    state = state[:brace_pos] + "};" + state[brace_pos + 1:]
+if not re.search(r"};\\s*} // namespace ns", state):
     raise SystemExit("StoreState struct terminator is missing after Favorites removal")
 
 write("src/ui/StoreState.h", state)
