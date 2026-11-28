@@ -51,7 +51,7 @@ rep("src/ui/StoreView.cpp",
 # Bumpers switch tabs; triggers page through the active catalogue (especially Discover).
 rep("src/app/Application.cpp",
     "{ BtnL3, MANAGE }, { BtnR1, TAB_NEXT },    { BtnTouchpad, SORT },   { BtnL2, PAGE_PREV },    { BtnR2, PAGE_NEXT },",
-    "{ BtnL3, MANAGE }, { BtnL1, TAB_PREV },    { BtnTouchpad, SORT },   { BtnL2, PAGE_PREV },    { BtnR2, PAGE_NEXT },",
+    "{ BtnL3, MANAGE }, { BtnL1, TAB_PREV }, { BtnR1, TAB_NEXT }, { BtnTouchpad, SORT }, { BtnL2, PAGE_PREV }, { BtnR2, PAGE_NEXT },",
     "L1/R1 bumper tab navigation and L2/R2 trigger page navigation")
 
 # PS4 profile data and firmware information.
