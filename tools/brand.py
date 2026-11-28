@@ -13,6 +13,12 @@ def edit(rel,pairs):
     if s!=before:
         p.write_text(s,encoding="utf-8",newline="\n")
         print("Updated",rel)
+# The AllDebrid API requires this protocol agent identifier verbatim.
+# Do not rebrand it when replacing the application's visible product name.
+edit("src/debrid.cpp", [
+    ('constexpr const char* kAgent = "PKG-Store";',
+     'constexpr const char* kAgent = "NULL_store";')
+])
 edit("src/ui/Theme.h",[
 ("0x050c0a","0x080610"),("0xb0c7bc","0xc8bddb"),("0x71877c","0x827493"),
 ("0x31b878","0x9b5cff"),("0x5ef0a8","0xc49aff"),("0x0a1a14","0x170d25"),
