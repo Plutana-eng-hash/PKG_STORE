@@ -94,6 +94,22 @@ jobs:
 
           """
           patched = source[:start] + method + source[doc_start:]
+          # Emit the complete underlying exception if the outer-PFS digest fails.
+          old = """        pkg.Header.pfs_signed_digest = Crypto.Sha256(pkgStream, (long)pkg.Header.pfs_image_offset, 0x10000);
+        pkg.Header.pfs_image_digest = Crypto.Sha256(pkgStream, (long)pkg.Header.pfs_image_offset, (long)pkg.Header.pfs_image_size);"""
+          new = """        try
+        {
+          pkg.Header.pfs_signed_digest = Crypto.Sha256(pkgStream, (long)pkg.Header.pfs_image_offset, 0x10000);
+          pkg.Header.pfs_image_digest = Crypto.Sha256(pkgStream, (long)pkg.Header.pfs_image_offset, (long)pkg.Header.pfs_image_size);
+        }
+        catch (Exception ex)
+        {
+          Console.Error.WriteLine("OUTER PFS SHA256 FAILURE: " + ex);
+          throw;
+        }"""
+          if old not in patched:
+              raise SystemExit("Could not locate outer-PFS digest block; refusing diagnostic patch")
+          patched = patched.replace(old, new, 1)
           path.write_text(patched, encoding="utf-8")
           PY
           dotnet publish "$RUNNER_TEMP/LibOrbisPkg/PkgTool.Core/PkgTool.Core.csproj" -c Release -o "$RUNNER_TEMP/pkgtool"
