@@ -64,7 +64,9 @@ state, n = re.subn(
     state, count=1)
 if n != 1: raise SystemExit("Could not remove Favorites from the five-tab enum")
 state = state.replace("    std::set<int> favorites;\n", "")
-load_start = state.find('        const std::string saved = readFile(data + "/favorites.txt");')
+load_start = state.find('        const std::string saved = readFile(profileData + "/favorites.txt");')
+if load_start < 0:
+    load_start = state.find('        const std::string saved = readFile(data + "/favorites.txt");')
 if load_start < 0: raise SystemExit("Could not find saved Favorites loader")
 load_end = state.find("        filter();", load_start)
 if load_end < 0: raise SystemExit("Could not find filter() after Favorites loader")
