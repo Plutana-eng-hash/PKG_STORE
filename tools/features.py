@@ -37,7 +37,7 @@ rep("src/ui/StoreState.h",
     int gridPage() const { return gridColumns() * 2; }""","grid/update state")
 
 version = os.environ.get("STORE_VERSION", "v0.1.4")
-if not re.fullmatch(r"v[0-9]+\\.[0-9]+\\.[0-9]+(?:[-.][A-Za-z0-9.-]+)?", version):
+if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(?:[-.][A-Za-z0-9.-]+)?", version):
     raise SystemExit("STORE_VERSION must be vMAJOR.MINOR.PATCH")
 p = root / "src/ui/StoreState.h"
 s = p.read_text(encoding="utf-8")
