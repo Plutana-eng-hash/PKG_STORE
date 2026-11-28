@@ -42,7 +42,11 @@ edit("src/torrent.c", [
 ("#define MAX_CONN 60", "#define MAX_CONN 80"),
 ("#define MAX_HALF 24", "#define MAX_HALF 32"),
 ("#define MAX_REQ 128", "#define MAX_REQ 256"),
-("int target=16+(int)(c->rate*1.5/BLOCK)", "int target=16+(int)(c->rate*3.0/BLOCK)")
+("int target=16+(int)(c->rate*1.5/BLOCK)", "int target=16+(int)(c->rate*3.0/BLOCK)"),
+("else{if(cd->fails<255)cd->fails++;unsigned shift=cd->fails?cd->fails-1:0;if(shift>3)shift=3;cd->retry_at=now+(15000LL<<shift);}", "else{if(cd->fails<255)cd->fails++;unsigned shift=cd->fails?cd->fails-1:0;if(shift>2)shift=2;cd->retry_at=now+(5000LL<<shift);}"),
+("else if(c->kind==K_CHOKED)cd->retry_at=now+120000;", "else if(c->kind==K_CHOKED)cd->retry_at=now+30000;"),
+("int max_half=socket_compat?12:MAX_HALF;", "int max_half=socket_compat?20:MAX_HALF;"),
+("attempted<8;attempted++", "attempted<16;attempted++")
 ])
 edit("src/ui/StoreState.h", [("static constexpr int kGridColumns = 8;", "static constexpr int kGridColumns = 6;"), ("static constexpr int kGridPage = 24;", "static constexpr int kGridPage = 18;")])
 edit("src/sources_server.cpp",[
