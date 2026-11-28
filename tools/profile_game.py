@@ -19,11 +19,13 @@ edit("src/ui/StoreState.h",[
 ("StoreState(std::string basePath, std::string dataPath) : base(std::move(basePath)), data(std::move(dataPath))","StoreState(std::string basePath, std::string dataPath, std::string userPath = {}, int localUserId = 0, std::string localUserName = {}) : base(std::move(basePath)), data(std::move(dataPath)), profileData(userPath.empty() ? data : std::move(userPath)), profileId(localUserId), profileName(localUserName.empty() ? \"PS4 User\" : std::move(localUserName))","profile constructor"),
 ("downloadBase = readFile(data + \"/download-location.txt\");","downloadBase = readFile(profileData + \"/download-location.txt\");","per-user download location"),
 ("const std::string saved = readFile(data + \"/favorites.txt\");","const std::string saved = readFile(profileData + \"/favorites.txt\");","per-user favorites"),
+("const std::string history = readFile(data + \"/installed-notifications.txt\");","const std::string history = readFile(profileData + \"/installed-notifications.txt\");","per-user install history"),
 ("const std::string text = readFile(data + \"/settings.txt\");","const std::string text = readFile(profileData + \"/settings.txt\");","per-user settings"),
 ("const std::string keys = readFile(data + \"/debrid-keys.txt\");","const std::string keys = readFile(profileData + \"/debrid-keys.txt\");","per-user debrid keys"),
 ("writeFile(data + \"/debrid-keys.txt\", text)","writeFile(profileData + \"/debrid-keys.txt\", text)","save per-user debrid keys"),
 ("writeFile(data + \"/settings.txt\", text)","writeFile(profileData + \"/settings.txt\", text)","save per-user settings"),
 ("writeFile(data + \"/favorites.txt\", text)","writeFile(profileData + \"/favorites.txt\", text)","save per-user favorites"),
+("writeFile(data + \"/installed-notifications.txt\", history)","writeFile(profileData + \"/installed-notifications.txt\", history)","save per-user install history"),
 ("bool autoInstall = false;","bool autoInstall = true;","enable auto-install by default")
 ])
 
