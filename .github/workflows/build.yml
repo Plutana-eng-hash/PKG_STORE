@@ -64,6 +64,39 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends clang lld llvm make nasm python3 python3-pil zip
+      - name: Install .NET SDK for the current OpenOrbis package builder
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Build a stream-based Linux PkgTool.Core
+        run: |
+          set -euo pipefail
+          git clone https://github.com/OpenOrbis/LibOrbisPkg.git "$RUNNER_TEMP/LibOrbisPkg"
+          git -C "$RUNNER_TEMP/LibOrbisPkg" checkout --detach 92a4e7f8e5914cb06b52ba3ae6b0675da438a051
+          python3 - "$RUNNER_TEMP/LibOrbisPkg/LibOrbisPkg/PKG/PkgBuilder.cs" <<'PY'
+          from pathlib import Path
+          import re, sys
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8-sig")
+          pattern = r'    public Pkg Write\(string filename, Action<string> logger = null\)\s*\{.*?\n    \}\n\n    /// <summary>\n    /// Writes your PKG to the given stream'
+          replacement = """    public Pkg Write(string filename, Action<string> logger = null)
+          {
+            // Avoid Linux MemoryMappedFile finalization faults on large app PKGs.
+            using (var stream = new FileStream(filename, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+              return Write(stream, logger);
+          }
+
+          /// <summary>
+          /// Writes your PKG to the given stream"""
+          patched, count = re.subn(pattern, replacement, source, count=1, flags=re.S)
+          if count != 1:
+              raise SystemExit("Could not locate PkgBuilder.Write(filename); refusing an unsafe patch")
+          path.write_text(patched, encoding="utf-8")
+          PY
+          dotnet publish "$RUNNER_TEMP/LibOrbisPkg/PkgTool.Core/PkgTool.Core.csproj" -c Release -o "$RUNNER_TEMP/pkgtool"
+          test -s "$RUNNER_TEMP/pkgtool/PkgTool.Core.dll"
+          echo "PKGTOOL_DLL=$RUNNER_TEMP/pkgtool/PkgTool.Core.dll" >> "$GITHUB_ENV"
+          dotnet --info
       - name: Regenerate purple icons from the original artwork
         working-directory: upstream
         run: python3 tools/build_icons.py
@@ -88,12 +121,7 @@ jobs:
           echo "OO_PS4_TOOLCHAIN=$root" >> "$GITHUB_ENV"
           chmod +x "$root"/bin/linux/* || true
           grep -rq ORBIS_SYSMODULE_INTERNAL_PAD "$root/include"
-      # PkgTool.Core is a .NET Core 3.1 binary and is not reliable when
-      # launched directly on the Ubuntu 24.04 host. Use the upstream wrapper,
-      # which runs it in its pinned Ubuntu 20.04/OpenSSL 1.1 container. This
-      # applies to BOTH the embedded worker package and the main store package.
-      - name: Verify Docker packaging runtime
-        run: docker version
+      # Both worker and main package use the current PkgTool.Core built above.
       - name: Build PS4 application, setup app, worker and installable PKG
         working-directory: upstream
         run: |
