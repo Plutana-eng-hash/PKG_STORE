@@ -206,6 +206,8 @@ edit("src/app/Application.cpp", [
                 });
                 for (const auto* pkg : ready) installer_->submit(pkg->path);
                 autoInstallSubmitted_ = true;
+                ui.installSelected = 0;
+                ui.installPicker = true; // Show the per-package install queue and progress.
                 ui.notice = "Download complete. Queued " + std::to_string(ready.size()) + " package(s) for installation.";
             } else if (packageCount > 0 && completeCount == packageCount) {
                 ui.addInstallNotification(autoInstallTitle_);
