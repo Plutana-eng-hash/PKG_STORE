@@ -18,6 +18,10 @@ def patch(rel, pairs):
 
 patch("src/ui/StoreState.h",[
 ('''    SETTING_REFRESH,
+    SETTING_AUTO_INSTALL,
+    SETTING_CLEAR_NOTIFICATIONS,
+    SETTING_GRID_SIZE,
+    SETTING_UPDATES,
     SETTING_COUNT''','''    SETTING_REFRESH,
     SETTING_GRID_SIZE,
     SETTING_UPDATES,
@@ -35,10 +39,15 @@ patch("src/ui/StoreState.h",[
 ('''                                 "\\nofficial-art=" + (officialArt ? "1" : "0") + "\\ndebrid=" + std::to_string(debrid) +
                                  "\\n";''','''                                 "\\nofficial-art=" + (officialArt ? "1" : "0") + "\\ndebrid=" + std::to_string(debrid) +
                                  "\\ngrid-size=" + std::to_string(gridSize) + "\\n";'''),
-('''versionPicker ||
+('''versionPicker || libraryDeleteConfirm || updateScreen ||
                sourcePicker || keyboard;''','''versionPicker || updateScreen ||
                sourcePicker || keyboard;'''),
-('''        if (settings) {
+('''        if (updateScreen) {
+            if (a == BACK || a == SETTINGS) { updateScreen = false; return; }
+            if (a == CONFIRM) updateCheckRequest = true;
+            return;
+        }
+        if (settings) {
             if (a == BACK || a == SETTINGS) {''','''        if (updateScreen) {
             if (a == BACK || a == SETTINGS) { updateScreen = false; return; }
             if (a == CONFIRM) updateCheckRequest = true;
@@ -49,6 +58,26 @@ patch("src/ui/StoreState.h",[
 ('''            if (a == DOWN) settingsSelected = std::min(SETTING_COUNT - 1, settingsSelected + 1);''','''            if (a == DOWN) settingsSelected = std::min(SETTING_COUNT - 1, settingsSelected + 1);'''),
 ('''                case SETTING_REFRESH:
                     refreshRequest = true;
+                    break;
+                case SETTING_AUTO_INSTALL:
+                    autoInstall = !autoInstall;
+                    saveSettings();
+                    notice = autoInstall ? "Auto-install enabled for single-package downloads." : "Auto-install disabled.";
+                    break;
+                case SETTING_CLEAR_NOTIFICATIONS:
+                    clearInstallNotifications();
+                    break;
+                case SETTING_GRID_SIZE:
+                    gridSize = (gridSize + 1) % 3;
+                    saveSettings();
+                    selected = std::min(selected, std::max(0, int(visible.size()) - 1));
+                    notice = "Grid size saved.";
+                    break;
+                case SETTING_UPDATES:
+                    updateScreen = true;
+                    updateCheckRequest = true;
+                    updateChecked = false;
+                    updateStatus = "Checking GitHub Releases…";
                     break;''','''                case SETTING_REFRESH:
                     refreshRequest = true;
                     break;
@@ -125,15 +154,21 @@ s=s.replace('''    const std::string rows[SETTING_COUNT][2] = {''','''    if (s.
     const char* gridLabel = s.gridSize == 0 ? "Compact  ·  6 columns" : s.gridSize == 2 ? "Large covers  ·  4 columns" : "Balanced  ·  5 columns";
     const std::string rows[SETTING_COUNT][2] = {''',1)
 s=s.replace('''        { tr("Refresh catalogue"), trMessage(s.status) },
+        { tr("Auto-install after download"), s.autoInstall ? tr("On  ·  automatic install queue") : tr("Off") },
+        { tr("Clear installed notifications"), std::to_string(s.installedNotifications.size()) + " saved" },
+        { tr("Grid size"), tr(gridLabel) },
+        { tr("Store updates"), tr(s.updateChecked ? s.updateStatus : "Check latest release") },
     };''','''        { tr("Refresh catalogue"), trMessage(s.status) },
         { tr("Grid size"), tr(gridLabel) },
         { tr("Store updates"), tr(s.updateChecked ? s.updateStatus : "Check latest release") },
     };''',1)
 s=s.replace('''const Rect frame = dialog(1160, 900, s.updateScreen ? tr("PKG-Store updates") : tr("Settings"));''','''const Rect frame = dialog(1160, 900, s.updateScreen ? tr("PKG-Store updates") : tr("Settings"));''',1)
 s=s.replace('''frame.y + 120.0f + static_cast<float>(i) * 74.0f, width, 62.0f''','''frame.y + 112.0f + static_cast<float>(i) * 68.0f, width, 56.0f''',1)
-s=s.replace('''    r_.textRight("NULL_store v01.01",''','''    r_.textRight("PKG-Store " + std::string(StoreState::kStoreVersion),''',1)
+s=s.replace('''    r_.textRight("PKG-Store " + std::string(StoreState::kStoreVersion),''','''    r_.textRight("PKG-Store " + std::string(StoreState::kStoreVersion),''',1)
 s=s.replace('''s.settingsSelected == SETTING_REFRESH    ? tr("Refresh now")
-                                           : s.settingsSelected == SETTING_DEBRID_KEY ? tr("Enter key")''','''s.settingsSelected == SETTING_REFRESH    ? tr("Refresh now")
+                                           : s.settingsSelected == SETTING_DEBRID_KEY ? tr("Enter key")
+                                           : s.settingsSelected == SETTING_UPDATES ? tr("Open update screen")
+                                           : s.settingsSelected == SETTING_GRID_SIZE ? tr("Change layout")''','''s.settingsSelected == SETTING_REFRESH    ? tr("Refresh now")
                                            : s.settingsSelected == SETTING_DEBRID_KEY ? tr("Enter key")
                                            : s.settingsSelected == SETTING_UPDATES ? tr("Open update screen")
                                            : s.settingsSelected == SETTING_GRID_SIZE ? tr("Change layout")''',1)
