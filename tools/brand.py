@@ -288,3 +288,8 @@ edit("tools/build_icons.py", [
     frame.polygon([(410, 82), (418, 100), (436, 108), (418, 116), (410, 134), (402, 116), (384, 108), (402, 100)],
                   fill=(176, 242, 255, 225))""")
 ]);
+
+edit("src/ui/StoreView.cpp", [
+("kSafeX + static_cast<float>(column) * (kCardW + kCardGapX)",
+ "kSafeX + 71.0f + static_cast<float>(column) * (kCardW + kCardGapX)")
+]);
