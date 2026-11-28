@@ -135,7 +135,7 @@ edit("src/ui/StoreState.h", [
 ]);
 edit("src/ui/StoreView.cpp", [
 ("const Rect frame = dialog(1160, 788, tr(\"Settings\"));", "const Rect frame = dialog(1160, 900, tr(\"Settings\"));"),
-("        { tr(\"Refresh catalogue\"), trMessage(s.status) },", "        { tr(\"Refresh catalogue\"), trMessage(s.status) },\n        { tr(\"Auto-install after download\"), s.autoInstall ? tr(\"On  ·  single PKG only\") : tr(\"Off\") },\n        { tr(\"Clear installed notifications\"), std::to_string(s.installedNotifications.size()) + \" saved\" },"),
+("        { tr(\"Refresh catalogue\"), trMessage(s.status) },", "        { tr(\"Refresh catalogue\"), trMessage(s.status) },\n        { tr(\"Auto-install after download\"), s.autoInstall ? tr(\"On  ·  automatic install queue\") : tr(\"Off\") },\n        { tr(\"Clear installed notifications\"), std::to_string(s.installedNotifications.size()) + \" saved\" },"),
 ("frame.y + 120.0f + static_cast<float>(i) * 74.0f, width, 62.0f)", "frame.y + 112.0f + static_cast<float>(i) * 72.0f, width, 60.0f)"),
 ("s.settingsSelected == SETTING_REFRESH    ? tr(\"Refresh now\")", "s.settingsSelected == SETTING_REFRESH    ? tr(\"Refresh now\")\n                                           : s.settingsSelected == SETTING_AUTO_INSTALL ? tr(\"Turn on / off\")\n                                           : s.settingsSelected == SETTING_CLEAR_NOTIFICATIONS ? tr(\"Clear history\")"),
 ("    r_.text(tr(\"Downloads\"), kSafeX, 224, 46, kText);", "    r_.text(tr(\"Downloads\"), kSafeX, 224, 46, kText);\n    if (!s.installedNotifications.empty()) {\n        const std::string last = s.installedNotifications.front();\n        r_.textFit(std::string(tr(\"INSTALLED\")) + kDot + last, kSafeX + 520.0f, 224, kFontSmall, kAccentBright, 800.0f);\n    }")
@@ -221,4 +221,13 @@ edit("src/app/Application.cpp", [
             autoInstallSubmitted_ = false;
             autoInstallTitle_.clear();
         }""")
+]);
+
+
+# Persist the auto-install preference alongside the existing settings.
+edit("src/ui/StoreState.h", [
+("""                                 "\\nofficial-art=" + (officialArt ? "1" : "0") + "\\ndebrid=" + std::to_string(debrid) +
+                                 "\\n";""",
+ """                                 "\\nofficial-art=" + (officialArt ? "1" : "0") + "\\ndebrid=" + std::to_string(debrid) +
+                                 "\\nauto-install=" + (autoInstall ? "1" : "0") + "\\n";""")
 ]);
