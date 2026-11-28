@@ -122,8 +122,9 @@ write("src/app/Application.cpp", app)
 
 for rel in ("src/ui/StoreState.h", "src/ui/StoreView.cpp", "src/app/Application.cpp"):
     text = read(rel)
-    if re.search(r"favorite|TAB_FAVORITES|favorites\.txt", text, re.I):
-        raise SystemExit("Favorites reference remains in " + rel)
+    remaining = [line.strip() for line in text.splitlines() if re.search(r"favorite|TAB_FAVORITES|favorites\.txt", line, re.I)]
+    if remaining:
+        raise SystemExit("Favorites reference remains in " + rel + ": " + " || ".join(remaining[:12]))
 view = read("src/ui/StoreView.cpp")
 if '"Saved"' in view or '"SAVED"' in view:
     raise SystemExit("The old Saved/Favorites tab label remains")
