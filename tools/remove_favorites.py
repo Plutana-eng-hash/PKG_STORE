@@ -82,17 +82,21 @@ state = state.replace("constexpr int tabCount = 5;", "constexpr int tabCount = 4
 test_path = root / "tests/test_catalog.cpp"
 if test_path.exists():
     test_source = test_path.read_text(encoding="utf-8")
-    obsolete = """        g.favorites.clear();
-        g.action(FAVORITE);
-        assert(g.favorites.count(2));
-        g.favorites.clear();
-        g.favorites.insert(1);
-        g.action(FAVORITE);
-        assert(g.favorites.empty());
-"""
-    if obsolete not in test_source:
+    # Upstream's regression test is compacted and also uses Square for
+    # download cancellation. Remove only the obsolete Favorites state/API
+    # assertions, retain Square cancellation, and update the four-tab contract.
+    test_source, removed = re.subn(
+        r"\\s*g\\.favorites\\.clear\\(\\);.*?assert\\(g\\.favorites\\.empty\\(\\)\\);",
+        "",
+        test_source,
+        count=1,
+        flags=re.S,
+    )
+    if removed != 1:
         raise SystemExit("Could not locate obsolete Favorites-only regression assertions")
-    test_path.write_text(test_source.replace(obsolete, "", 1), encoding="utf-8", newline="\n")
+    test_source = test_source.replace("ui.action(FAVORITE)", "ui.action(SQUARE_ACTION)")
+    test_source = test_source.replace("TAB_FAVORITES", "TAB_RECENT")
+    test_path.write_text(test_source, encoding="utf-8", newline="\\n")
 
 # The final brace from the upstream action handler can be consumed by
 # the Favorites block rewrite. The generated header must close StoreState
