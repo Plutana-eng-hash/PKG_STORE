@@ -112,7 +112,7 @@ if closing == "}":
     state_lines[struct_line] = state_lines[struct_line].rstrip() + ";"
 elif closing != "};":
     raise SystemExit("Unexpected StoreState ending before namespace: " + closing)
-state = "\\n".join(state_lines) + "\\n"
+state = "\n".join(state_lines) + "\n"
 if state_lines[struct_line].strip() != "};":
     raise SystemExit("StoreState struct terminator is missing after Favorites removal")
 
