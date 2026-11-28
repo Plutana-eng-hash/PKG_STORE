@@ -57,6 +57,7 @@ jobs:
           python3 tools/peer_discovery_fix.py upstream
           python3 tools/tab_navigation_fix.py upstream
           python3 tools/remove_favorites.py upstream
+          python3 tools/limit_pkg_payload.py upstream
           echo '--- Generated StoreState.h ending ---'
           nl -ba upstream/src/ui/StoreState.h | tail -n 28
       - name: Install build dependencies
