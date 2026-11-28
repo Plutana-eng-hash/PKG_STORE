@@ -67,8 +67,7 @@ edit("src/app/Application.h",[
 ("    std::string autoInstallTitle_;","    std::string autoInstallTitle_;\n    std::string autoInstallTitleId_;","remember target title ID")
 ])
 edit("src/app/Application.cpp",[
-("""                autoInstallTitle_ = job.title;
-                autoInstallSubmitted_ = false;
+("""                autoInstallSubmitted_ = false;
                 const std::string dir = validDownloadDir(data_, job.id, job.outputDir) ? job.outputDir : defaultDownloadDir(data_, job.id);
                 installer_->scan(job.id, dir);""",
 """                autoInstallTitle_ = job.title;
