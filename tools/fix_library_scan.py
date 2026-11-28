@@ -6,6 +6,7 @@ import sys
 root = Path(sys.argv[1]).resolve()
 p = root / "src/ui/StoreState.h"
 s = p.read_text(encoding="utf-8")
+s = s.replace("#include <dirent.h>", "#include <dirent.h>\n#include <cerrno>")
 start = s.find("    void scanInstalledApps() {")
 end = s.find("\n    // One source writes the title ID", start)
 if start < 0 or end < 0:
@@ -80,7 +81,6 @@ replacement = r'''    std::string libraryScanStatus = "Not scanned";
     }
 '''
 s = s[:start] + replacement + s[end:]
-# expose scan diagnostics in the empty-state view instead of hiding filesystem failures
 s = s.replace('r_.textCentered("Press L3 to rescan the PS4 application folders.", kScreenW * 0.5f, 592, kFontBody, kMuted);',
               'r_.textCentered("Press L3 to rescan the PS4 application folders.", kScreenW * 0.5f, 578, kFontBody, kMuted);\n        r_.textCentered(s.libraryScanStatus, kScreenW * 0.5f, 620, 17, kAccentBright);')
 p.write_text(s, encoding="utf-8", newline="\n")
