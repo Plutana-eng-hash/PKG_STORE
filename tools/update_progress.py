@@ -42,11 +42,11 @@ def app(s):
             (updateDownloadThread_.joinable() && !updateDownloadDone_.load())) {
             ui.updateStatus = "An update is already downloading or installing.";
         } else {
-            const std::string dir = data_ + "/updates";
+            const std::string dir = data_ + "/downloads";
             if (mkdir(dir.c_str(), 0777) != 0 && errno != EEXIST) {
                 ui.updateStatus = "Cannot create the temporary update folder.";
             } else {
-                updatePkgPath_ = data_ + "/downloads/PKG-Store-Update.pkg";
+                updatePkgPath_ = dir + "/PKG-Store-Update.pkg";
                 std::string sums, expected;
                 if (!portalSocketFetch(ui.updateChecksumURL, sums, 4096, "https://github.com/")) {
                     ui.updateStatus = "Could not fetch the update checksum.";
