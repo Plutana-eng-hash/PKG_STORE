@@ -121,8 +121,11 @@ jobs:
             echo "::warning::No GitHub Release exists yet. The validated PKG is available in this workflow's Actions artifact; create an approved release to enable automatic release uploads."
             exit 0
           fi
-          gh release upload "$tag" upstream/dist/PKG-Store-PS4.pkg upstream/dist/SHA256SUMS.txt --clobber
-          echo "Uploaded raw PKG and checksum to release $tag"
+          if gh release upload "$tag" upstream/dist/PKG-Store-PS4.pkg upstream/dist/SHA256SUMS.txt --clobber; then
+            echo "Uploaded raw PKG and checksum to release $tag"
+          else
+            echo "::warning::Release upload failed for $tag. The validated PKG and checksum remain available in the Actions artifact."
+          fi
       - name: Publish approved GitHub Release
         if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
         env:
