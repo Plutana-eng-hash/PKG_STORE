@@ -77,6 +77,27 @@ state = remove_cpp_block(state, "    // A game is a favorite as a whole", "favor
 state = remove_cpp_block(state, "        if (a == FAVORITE && !keyboard)", "catalogue Favorite button action")
 state = state.replace("FAVORITE", "SQUARE_ACTION")
 state = state.replace("constexpr int tabCount = 5;", "constexpr int tabCount = 4;")
+# The upstream host regression test still exercised the removed Favorites API.
+# Drop only those obsolete assertions so the remaining catalogue tests still run.
+test_path = root / "tests/test_catalog.cpp"
+if test_path.exists():
+    test_source = test_path.read_text(encoding="utf-8")
+    obsolete = """        g.favorites.clear();
+        g.action(FAVORITE);
+        assert(g.favorites.count(2));
+        g.favorites.clear();
+        g.favorites.insert(1);
+        g.action(FAVORITE);
+        assert(g.favorites.empty());
+"""
+    if obsolete not in test_source:
+        raise SystemExit("Could not locate obsolete Favorites-only regression assertions")
+    test_path.write_text(test_source.replace(obsolete, "", 1), encoding="utf-8", newline="\\n")
+
+// Keep the enclosing StoreState declaration syntactically complete after removals.
+state = re.sub(r"\\n}\\s*\\n} // namespace ns\\s*$", "\\n};\\n\\n} // namespace ns\\n", state)
+if not re.search(r"\\n};\\s*\\n} // namespace ns\\s*$", state):
+    raise SystemExit("StoreState struct terminator is missing after Favorites removal")
 write("src/ui/StoreState.h", state)
 
 view = read("src/ui/StoreView.cpp")
