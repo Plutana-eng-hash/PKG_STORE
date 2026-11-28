@@ -189,7 +189,7 @@ insert=needle+"""
             };
             ui.updateVersion = field(body, "tag_name", 0);
             ui.updateReleaseURL = field(body, "html_url", 0);
-            const size_t asset = body.find("\\"name\\": \\"PKG-Store-PS4.pkg\\"");
+            const size_t asset = body.find("\\"name\\": \\"PKG-Store-PS4.zip\\"");
             ui.updateAssetURL = asset == std::string::npos ? std::string() : field(body, "browser_download_url", asset);
             ui.updateChecked = true;
             ui.updateAvailable = !ui.updateVersion.empty() && ui.updateVersion != StoreState::kStoreVersion && !ui.updateAssetURL.empty();
