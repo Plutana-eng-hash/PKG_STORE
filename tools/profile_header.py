@@ -43,6 +43,12 @@ rep("src/ui/StoreView.cpp",
     "ui::key(r_, Key::R2, kTabFirstX + 3.0f * kTabPitch + kTabWidth + 22.0f, centerY - kKeySize * 0.5f, kKeySize);",
     "R2 tab overlay hint")
 
+# Put tab navigation on R2; R1 remains available for the next catalogue page.
+rep("src/app/Application.cpp",
+    "{ BtnL3, MANAGE }, { BtnR1, TAB_NEXT },    { BtnTouchpad, SORT },   { BtnL2, PAGE_PREV },    { BtnR2, PAGE_NEXT },",
+    "{ BtnL3, MANAGE }, { BtnR2, TAB_NEXT },    { BtnTouchpad, SORT },   { BtnL2, PAGE_PREV },    { BtnR1, PAGE_NEXT },",
+    "R2 tab navigation and R1 page navigation")
+
 # PS4 profile data and firmware information.
 rep("src/ui/StoreState.h",
     "    bool refreshing = false;",
