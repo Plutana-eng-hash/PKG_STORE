@@ -48,11 +48,11 @@ rep("src/ui/StoreView.cpp",
     "ui::key(r_, Key::L2, kTabFirstX - 64.0f, centerY - kKeySize * 0.5f, kKeySize);",
     "L2 tab overlay hint")
 
-# Put tab navigation on R2; R1 remains available for the next catalogue page.
+# Bumpers switch tabs; triggers page through the active catalogue (especially Discover).
 rep("src/app/Application.cpp",
     "{ BtnL3, MANAGE }, { BtnR1, TAB_NEXT },    { BtnTouchpad, SORT },   { BtnL2, PAGE_PREV },    { BtnR2, PAGE_NEXT },",
-    "{ BtnL3, MANAGE }, { BtnL2, TAB_PREV },    { BtnTouchpad, SORT },   { BtnL1, PAGE_PREV },    { BtnR1, PAGE_NEXT },",
-    "R2 tab navigation and R1 page navigation")
+    "{ BtnL3, MANAGE }, { BtnL1, TAB_PREV },    { BtnTouchpad, SORT },   { BtnL2, PAGE_PREV },    { BtnR2, PAGE_NEXT },",
+    "L1/R1 bumper tab navigation and L2/R2 trigger page navigation")
 
 # PS4 profile data and firmware information.
 rep("src/ui/StoreState.h",
