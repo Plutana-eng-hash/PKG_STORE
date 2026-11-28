@@ -94,7 +94,7 @@ if test_path.exists():
         raise SystemExit("Could not locate obsolete Favorites-only regression assertions")
     test_path.write_text(test_source.replace(obsolete, "", 1), encoding="utf-8", newline="\n")
 
-// Keep the enclosing StoreState declaration syntactically complete after removals.
+# Keep the enclosing StoreState declaration syntactically complete after removals.
 state = re.sub(r"\n}\s*\n} // namespace ns\s*$", "\n};\n\n} // namespace ns\n", state)
 if not re.search(r"\n};\s*\n} // namespace ns\s*$", state):
     raise SystemExit("StoreState struct terminator is missing after Favorites removal")
