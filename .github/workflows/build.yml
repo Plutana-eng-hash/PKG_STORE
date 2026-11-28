@@ -1,0 +1,72 @@
+name: Build PKG-Store
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  OPENORBIS_VERSION: v0.5.4
+  UPSTREAM_REPOSITORY: https://github.com/lastrowcritic/null-store-ps4.git
+  UPSTREAM_REVISION: 56f7f841ffdf285d3ea35fe59e9bd513acc806ce
+  DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
+
+jobs:
+  build:
+    name: PS4 installable package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        name: Checkout PKG-Store build scripts
+      - name: Checkout pinned PS4 source and apply branding
+        run: |
+          git clone --filter=blob:none "$UPSTREAM_REPOSITORY" upstream
+          git -C upstream checkout --detach "$UPSTREAM_REVISION"
+          python3 tools/brand.py upstream
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang lld llvm make nasm python3 python3-pil
+      - name: Cache OpenOrbis toolchain
+        id: toolchain-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/openorbis
+          key: openorbis-${{ env.OPENORBIS_VERSION }}
+      - name: Download OpenOrbis toolchain
+        if: steps.toolchain-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/openorbis"
+          curl -fsSL -o "$RUNNER_TEMP/openorbis.tar.gz" "https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/${OPENORBIS_VERSION}/toolchain-llvm-18.tar.gz"
+          tar -xzf "$RUNNER_TEMP/openorbis.tar.gz" -C "$RUNNER_TEMP/openorbis"
+          rm "$RUNNER_TEMP/openorbis.tar.gz"
+      - name: Locate and validate toolchain
+        run: |
+          crt="$(find "$RUNNER_TEMP/openorbis" -path '*/lib/crt1.o' | head -n 1)"
+          test -n "$crt" || { echo "::error::OpenOrbis crt1.o missing"; exit 1; }
+          root="$(dirname "$(dirname "$crt")")"
+          echo "OO_PS4_TOOLCHAIN=$root" >> "$GITHUB_ENV"
+          chmod +x "$root"/bin/linux/* || true
+          grep -rq ORBIS_SYSMODULE_INTERNAL_PAD "$root/include"
+      - name: Build app, setup app and worker
+        working-directory: upstream
+        run: make -j"$(nproc)" eboot build/service-installer.bin build/packaged-worker.bin
+      - name: Build and validate PKG
+        working-directory: upstream
+        run: make test-package PKGTOOL="$GITHUB_WORKSPACE/upstream/tools/ci/pkgtool.sh"
+      - name: Prepare package and checksum
+        working-directory: upstream
+        run: |
+          mkdir -p dist
+          cp build/PKG-Store-test.pkg dist/PKG-Store-PS4.pkg
+          (cd dist && sha256sum *.pkg | tee SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PKG-Store-PS4
+          path: upstream/dist/
+          if-no-files-found: error

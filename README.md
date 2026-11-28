@@ -1,3 +1,14 @@
 # PKG-Store
 
-PS4 homebrew store rebrand and build pipeline. Source is assembled from the pinned upstream project by GitHub Actions.
+Black-and-purple PS4 homebrew catalogue and BitTorrent download manager.
+
+PKG-Store is a GPL-3.0 derivative of NULL_store by lastrowcritic. It preserves the upstream catalogue and .torrent retrieval flow, native PS4 torrent engine, download manager, installer and background worker. A build-time branding patch applies the PKG-Store identity, black/purple palette and wider six-column catalogue.
+
+## Build
+GitHub Actions builds on pushes, pull requests and manual dispatch. Open Actions > Build PKG-Store, run the workflow, then download the PKG-Store-PS4 artifact. The workflow checks out a pinned upstream revision, applies tools/brand.py, installs/caches OpenOrbis, builds the PS4 application and packages it. A successful Actions run is required before claiming a package is ready; test on a HEN-enabled console.
+
+## Torrent performance
+The upstream engine already supports tracker and DHT peer discovery. The derivative retains that engine and the same catalogue/torrent retrieval path. Actual speeds depend on swarm health, seeds, peer reachability, storage and PS4 network conditions; no peer-limit change can guarantee higher speeds.
+
+## License
+GPL-3.0 applies to this derivative. The upstream checkout, including its license and notices, is included in every build. PKG-Store is independent and not affiliated with Sony.
