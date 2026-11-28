@@ -242,7 +242,7 @@ edit("src/app/Application.cpp", [
             else if (pkg.state == InstallState::Error || pkg.state == InstallState::Unavailable) failed = true;
         }
         if (!autoInstallSubmitted_) {
-            if (!ready.empty()) {
+            if (!ready.empty() && !failed) {
                 std::stable_sort(ready.begin(), ready.end(), [](const InstallPackage* a, const InstallPackage* b) {
                     const auto priority = [](const InstallPackage* p) {
                         if (p->contentType == 0x1a) return 0; // base application
