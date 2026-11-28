@@ -115,6 +115,18 @@ jobs:
           if finish_old not in patched:
               raise SystemExit("Could not locate stream FinishPkg call")
           patched = patched.replace(finish_old, finish_new, 1)
+          stages = [
+              ("      foreach(var a in pkg.CalcGeneralDigests())", '      Console.WriteLine("FINALIZE: before general digests");\n      foreach(var a in pkg.CalcGeneralDigests())'),
+              ("      var writer = new PkgWriter(pkgStream);", '      Console.WriteLine("FINALIZE: before body writer");\n      var writer = new PkgWriter(pkgStream);'),
+              ("      writer.WriteBody(pkg, project.ContentId, project.Passcode);", '      writer.WriteBody(pkg, project.ContentId, project.Passcode);\n      Console.WriteLine("FINALIZE: body written");'),
+              ("      CalcBodyDigests(pkg, pkgStream);", '      CalcBodyDigests(pkg, pkgStream);\n      Console.WriteLine("FINALIZE: body digests complete");'),
+              ("      writer.WriteHeader(pkg.Header);", '      writer.WriteHeader(pkg.Header);\n      Console.WriteLine("FINALIZE: header written");'),
+              ("      pkg.HeaderSignature = Crypto.RSA2048EncryptKey(Keys.PkgSignKey, header_sha256)", '      pkg.HeaderSignature = Crypto.RSA2048EncryptKey(Keys.PkgSignKey, header_sha256)')
+          ]
+          for old_stage, new_stage in stages:
+              if old_stage not in patched:
+                  raise SystemExit("Could not locate finalization stage: " + old_stage[:60])
+              patched = patched.replace(old_stage, new_stage, 1)
           path.write_text(patched, encoding="utf-8")
           PY
           dotnet publish "$RUNNER_TEMP/LibOrbisPkg/PkgTool.Core/PkgTool.Core.csproj" -c Release -o "$RUNNER_TEMP/pkgtool"
