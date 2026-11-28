@@ -46,7 +46,7 @@ def app(s):
             if (mkdir(dir.c_str(), 0777) != 0 && errno != EEXIST) {
                 ui.updateStatus = "Cannot create the temporary update folder.";
             } else {
-                updatePkgPath_ = dir + "/PKG-Store-PS4.pkg";
+                updatePkgPath_ = data_ + "/downloads/PKG-Store-Update.pkg";
                 std::string sums, expected;
                 if (!portalSocketFetch(ui.updateChecksumURL, sums, 4096, "https://github.com/")) {
                     ui.updateStatus = "Could not fetch the update checksum.";
@@ -122,6 +122,24 @@ def app(s):
         }
     }
 
+    if (ui.updateInstallRequest) {
+        ui.updateInstallRequest = false;
+        if (ui.updatePkgReady && !updateInstallQueued_) {
+            std::string why;
+            InstallPackage pkg;
+            if (!inspectPackage(updatePkgPath_, pkg, why)) {
+                ui.installError = "Downloaded update PKG is invalid: " + why;
+            } else if (!installer_->start()) {
+                ui.installError = "PS4 installer service could not start.";
+            } else {
+                installer_->submit(updatePkgPath_);
+                updateInstallQueued_ = true;
+                nextUpdateInstallPoll_ = 0;
+                ui.updateStatus = "Verified update sent to PS4 installer…";
+            }
+        }
+    }
+
     if (ui.updateDownloading && updateDownloadThread_.joinable()) {
         ui.updateDownloadBytes = updateDownloadBytes_.load();
         ui.updateDownloadTotal = updateDownloadTotal_.load();
@@ -137,14 +155,9 @@ def app(s):
                 if (!inspectPackage(updatePkgPath_, pkg, why)) {
                     ui.updateStatus = "Downloaded file is not a valid PS4 PKG: " + why;
                     unlink(updatePkgPath_.c_str());
-                } else if (!installer_->start()) {
-                    ui.updateStatus = "PS4 installer service could not start.";
-                    unlink(updatePkgPath_.c_str());
                 } else {
-                    installer_->submit(updatePkgPath_);
-                    updateInstallQueued_ = true;
-                    nextUpdateInstallPoll_ = 0;
-                    ui.updateStatus = "Checksum verified. Sending update to the PS4 installer…";
+                    ui.updatePkgReady = true;
+                    ui.updateStatus = "Download complete and SHA-256 verified. Open Downloads and select Install Store Update.";
                 }
             }
         }
