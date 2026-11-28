@@ -32,10 +32,10 @@ edit("src/sources_server.cpp",[
 ("#2a5643","#56327a"),("#2ecc8f","#9b5cff"),("#06231a","#ffffff"),
 ("#84a898","#a997bd"),("#5ee6a8","#c49aff")])
 edit("Makefile",[
-("CONTENT_ID := IV0000-NULL00001_00-NULLSTOR00000000","CONTENT_ID := IV0000-PKGS00001_00-PKGSTORE000000000"),
+("CONTENT_ID := IV0000-NULL00001_00-NULLSTOR00000000","CONTENT_ID := IV0000-PKGS00001_00-PKGSTORE00000000"),
 ("TEST_PKG := build/NULL_store-test.pkg","TEST_PKG := build/PKG-Store-test.pkg")])
 edit("tools/package.py",[
-("CID='IV0000-NULL00001_00-NULLSTOR00000000'","CID='IV0000-PKGS00001_00-PKGSTORE000000000'"),
+("CID='IV0000-NULL00001_00-NULLSTOR00000000'","CID='IV0000-PKGS00001_00-PKGSTORE00000000'"),
 ('def sfo(title="NULL_store",title_id="NULL00001",category="gde"):','def sfo(title="PKG-Store",title_id="PKGS00001",category="gde"):')])
 for folder in ("src","assets"):
     base=root/folder
