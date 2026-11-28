@@ -153,7 +153,7 @@ def app(s):
 '''
  s=s[:start]+block+s[end:]
  # Ensure the updater worker is joined before renderer/state teardown.
- destructor='Application::~Application()\\n{'
+ destructor='Application::~Application()\n{'
  if destructor not in s: raise SystemExit("Missing Application destructor")
  s=s.replace(destructor, destructor+'\\n    if (updateDownloadThread_.joinable()) updateDownloadThread_.join();',1)
  # Make sure no background thread outlives Application.
