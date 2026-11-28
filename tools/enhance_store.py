@@ -83,7 +83,7 @@ f=f.replace("    const int count = static_cast<int>(s.visible.size());","""    c
     const int gridRows = 2;
     const float gridGap = 24.0f;
     const float cardW = (kScreenW - 2.0f * kSafeX - gridGap * (gridColumns - 1)) / gridColumns;
-    const float cardH = cardW * 0.848f;
+    const float cardH = std::min(246.0f, cardW * 0.848f);
     const float cardPitchY = cardH + 36.0f;
     const float gridHeight = (gridRows - 1) * cardPitchY + cardH;
     const int count = static_cast<int>(s.visible.size());""")
@@ -159,7 +159,7 @@ insert=needle+'''
             ui.updateAvailable = false;
         } else {
             auto field = [&](const std::string& source, const std::string& key, size_t from) -> std::string {
-                const std::string token = "\\\\\"" + key + "\\\\\"";
+                const std::string token = std::string(1, '"') + key + '"';
                 size_t p = source.find(token, from);
                 if (p == std::string::npos) return {};
                 p = source.find(':', p + token.size());
@@ -172,11 +172,11 @@ insert=needle+'''
             };
             ui.updateVersion = field(body, "tag_name", 0);
             ui.updateReleaseURL = field(body, "html_url", 0);
-            const size_t asset = body.find("\\\\\"name\\\\\": \\\\\"PKG-Store-PS4.pkg\\\\\"");
+            const size_t asset = body.find("\"name\": \"PKG-Store-PS4.pkg\"");
             ui.updateAssetURL = asset == std::string::npos ? std::string() : field(body, "browser_download_url", asset);
             ui.updateChecked = true;
             ui.updateAvailable = !ui.updateVersion.empty() && ui.updateVersion != StoreState::kStoreVersion && !ui.updateAssetURL.empty();
-            if (body.find("\\\\\"message\\\\\": \\\\\"Not Found\\\\\"") != std::string::npos || ui.updateVersion.empty()) {
+            if (body.find("\"message\": \"Not Found\"") != std::string::npos || ui.updateVersion.empty()) {
                 ui.updateStatus = "No published release yet. Test builds are not update releases.";
                 ui.updateAvailable = false;
             } else if (ui.updateAssetURL.empty()) {
