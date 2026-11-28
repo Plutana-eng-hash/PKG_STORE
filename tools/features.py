@@ -135,7 +135,7 @@ rep("src/ui/StoreView.cpp",
             r_.textLines("A newer PKG-Store package is attached to the latest approved GitHub Release.", x, frame.y + 470, kFontSmall, kMuted, width, 3);
             r_.textLines(s.updateAssetURL, x, frame.y + 550, kFontSmall, kAccentBright, width, 3);
         }
-        dialogHints(frame, {{{Key::Cross}, tr("Check again")}, {{Key::Circle}, tr("Back")}});
+        dialogHints(frame, {{{Key::Cross}, tr("Check for update")}, {{Key::Circle}, tr("Back")}});
         return;
     }
     const char* gridLabel = s.gridSize == 0 ? "Compact · 6 columns" : s.gridSize == 2 ? "Large covers · 4 columns" : "Balanced · 5 columns";
@@ -145,7 +145,7 @@ rep("src/ui/StoreView.cpp",
     };""",
 """        { tr("Clear installed notifications"), std::to_string(s.installedNotifications.size()) + " saved" },
         { tr("Grid size"), tr(gridLabel) },
-        { tr("Store updates"), tr(s.updateChecked ? s.updateStatus : "Check latest release") },
+        { tr("Check for updates"), tr(s.updateChecked ? s.updateStatus : "Press to check GitHub Releases") },
     };""","settings rows")
 rep("src/ui/StoreView.cpp",
 """frame.y + 112.0f + static_cast<float>(i) * 72.0f, width, 60.0f""",
@@ -153,7 +153,7 @@ rep("src/ui/StoreView.cpp",
 rep("src/ui/StoreView.cpp",
 """s.settingsSelected == SETTING_CLEAR_NOTIFICATIONS ? tr("Clear history")""",
 """s.settingsSelected == SETTING_CLEAR_NOTIFICATIONS ? tr("Clear history")
-                                           : s.settingsSelected == SETTING_UPDATES ? tr("Open update screen")
+                                           : s.settingsSelected == SETTING_UPDATES ? tr("Check for updates")
                                            : s.settingsSelected == SETTING_GRID_SIZE ? tr("Change layout")""","settings hints")
 
 # Check GitHub Releases using the app's existing PS4 HTTPS helper. This does not
