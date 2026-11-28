@@ -95,7 +95,7 @@ edit("src/ui/StoreState.h",[
             if(a==PAGE_NEXT) librarySelected=std::min(std::max(0,int(libraryApps.size())-1),librarySelected+8);
             if(a==CONFIRM && librarySelected>=0 && librarySelected<int(libraryApps.size()) && libraryApps[librarySelected].kind!="PKG") {
                 libraryPerformanceMenu=true; libraryPerformanceChoice=0;
-            }'''card grid navigation and performance menu')
+            }''','card grid navigation and performance menu')
 ])
 
 # Replace the original vertical list with a 4x2 grid of icon-led game/application cards.
