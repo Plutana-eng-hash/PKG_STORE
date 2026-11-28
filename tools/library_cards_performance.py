@@ -86,8 +86,7 @@ edit("src/ui/StoreState.h",[
         if (libraryDeleteConfirm) {
             if (a == BACK) libraryDeleteConfirm=false;''','performance menu actions'),
 ('''            if(a==UP) librarySelected=std::max(0,librarySelected-1);
-            if(a==DOWN) librarySelected=std::min(std::max(0,int(libraryApps.size())-1),librarySelected+1);
-            if(a==MANAGE) libraryRefreshRequest=true;''',
+            if(a==DOWN) librarySelected=std::min(std::max(0,int(libraryApps.size())-1),librarySelected+1);''',
  '''            if(a==UP) librarySelected=std::max(0,librarySelected-4);
             if(a==DOWN) librarySelected=std::min(std::max(0,int(libraryApps.size())-1),librarySelected+4);
             if(a==LEFT) librarySelected=std::max(0,librarySelected-1);
@@ -96,8 +95,7 @@ edit("src/ui/StoreState.h",[
             if(a==PAGE_NEXT) librarySelected=std::min(std::max(0,int(libraryApps.size())-1),librarySelected+8);
             if(a==CONFIRM && librarySelected>=0 && librarySelected<int(libraryApps.size()) && libraryApps[librarySelected].kind!="PKG") {
                 libraryPerformanceMenu=true; libraryPerformanceChoice=0;
-            }
-            if(a==MANAGE) libraryRefreshRequest=true;''','card grid navigation and performance menu')
+            }'''card grid navigation and performance menu')
 ])
 
 # Replace the original vertical list with a 4x2 grid of icon-led game/application cards.
