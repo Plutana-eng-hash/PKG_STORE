@@ -75,9 +75,9 @@ edit("src/ui/StoreState.h",[
                 else app.lowLatencyPreference=!app.lowLatencyPreference;
                 const std::string folder=data+"/performance";
                 mkdir(folder.c_str(),0777);
-                const std::string saved="fps_boost="+std::string(app.fpsBoostPreference?"1":"0")+"\\\\n"+
-                    "vsync="+(app.vsyncPreference?"1":"0")+"\\\\n"+
-                    "low_latency="+(app.lowLatencyPreference?"1":"0")+"\\\\n";
+                const std::string saved="fps_boost="+std::string(app.fpsBoostPreference?"1":"0")+"\\n"+
+                    "vsync="+(app.vsyncPreference?"1":"0")+"\\n"+
+                    "low_latency="+(app.lowLatencyPreference?"1":"0")+"\\n";
                 if(!writeFile(folder+"/"+app.titleId+".ini",saved))notice="Could not save this game's performance preferences.";
                 else notice="Saved preferences for "+app.title+". A compatible title-specific patch is required to apply them.";
             }
