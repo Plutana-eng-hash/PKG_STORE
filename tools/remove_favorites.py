@@ -104,7 +104,7 @@ if brace_pos < 0:
     raise SystemExit("StoreState closing brace is missing")
 if not state[brace_pos + 1:namespace_pos].lstrip().startswith(";"):
     state = state[:brace_pos] + "};" + state[brace_pos + 1:]
-if not re.search(r"};\\s*} // namespace ns", state):
+if not re.search(r"};\s*} // namespace ns", state):
     raise SystemExit("StoreState struct terminator is missing after Favorites removal")
 
 write("src/ui/StoreState.h", state)
