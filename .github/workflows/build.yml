@@ -111,7 +111,7 @@ jobs:
           program.write_text(cli.replace(old_main, new_main, 1), encoding="utf-8")
           # Wrap the complete finalization path; the PFS hashes themselves now complete.
           finish_old = "      FinishPkg(s);"
-          finish_new = '      try { FinishPkg(s); } catch (Exception ex) { Console.WriteLine("PKG FINALIZATION FAILURE: " + ex.ToString()); throw; }'
+          finish_new = '      try { FinishPkg(s); Console.WriteLine("FINALIZE: FinishPkg returned"); } catch (Exception ex) { Console.WriteLine("PKG FINALIZATION FAILURE: " + ex.ToString()); throw; }'
           if finish_old not in patched:
               raise SystemExit("Could not locate stream FinishPkg call")
           patched = patched.replace(finish_old, finish_new, 1)
@@ -121,6 +121,9 @@ jobs:
               ("      writer.WriteBody(pkg, project.ContentId, project.Passcode);", '      writer.WriteBody(pkg, project.ContentId, project.Passcode);\n      Console.WriteLine("FINALIZE: body written");'),
               ("      CalcBodyDigests(pkg, pkgStream);", '      CalcBodyDigests(pkg, pkgStream);\n      Console.WriteLine("FINALIZE: body digests complete");'),
               ("      writer.WriteHeader(pkg.Header);", '      writer.WriteHeader(pkg.Header);\n      Console.WriteLine("FINALIZE: header written");'),
+              ("      pkg.HeaderDigest = Crypto.Sha256(pkgStream, 0, 0xFE0);", '      Console.WriteLine("FINALIZE: header digest begin");\n      pkg.HeaderDigest = Crypto.Sha256(pkgStream, 0, 0xFE0);\n      Console.WriteLine("FINALIZE: header digest complete");'),
+              ("      byte[] header_sha256 = Crypto.Sha256(pkgStream, 0, 0x1000);", '      Console.WriteLine("FINALIZE: signature hash begin");\n      byte[] header_sha256 = Crypto.Sha256(pkgStream, 0, 0x1000);\n      Console.WriteLine("FINALIZE: signature hash complete");'),
+              ("      pkgStream.Write(pkg.HeaderSignature = Crypto.RSA2048EncryptKey(Keys.PkgSignKey, header_sha256), 0, 256);", '      Console.WriteLine("FINALIZE: RSA signature begin");\n      pkgStream.Write(pkg.HeaderSignature = Crypto.RSA2048EncryptKey(Keys.PkgSignKey, header_sha256), 0, 256);\n      Console.WriteLine("FINALIZE: RSA signature complete");'),
           ]
           for old_stage, new_stage in stages:
               if old_stage not in patched:
