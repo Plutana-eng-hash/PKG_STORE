@@ -29,8 +29,8 @@ rep("src/ui/StoreState.h",
 """    int selected = 0, tab = 0, sort = 0, key = 0;
     int gridSize = 1;
     bool updateScreen = false, updateCheckRequest = false, updateChecked = false, updateAvailable = false;
-    std::string updateVersion, updateAssetURL, updateReleaseURL, updateStatus = "Not checked yet";
-    static constexpr const char* kStoreVersion = "v0.1.1";
+    std::string updateVersion, updateAssetURL, updateChecksumURL, updateReleaseURL, updateStatus = "Not checked yet";
+    static constexpr const char* kStoreVersion = "v0.1.4";
     int gridColumns() const { return gridSize == 0 ? 6 : gridSize == 2 ? 4 : 5; }
     int gridPage() const { return gridColumns() * 2; }""","grid/update state")
 rep("src/ui/StoreState.h",
@@ -193,6 +193,7 @@ insert=needle+"""
             ui.updateVersion.clear();
             ui.updateReleaseURL.clear();
             ui.updateAssetURL.clear();
+            ui.updateChecksumURL.clear();
             size_t assetsAt = 0;
             while ((assetsAt = body.find("\\"assets\\"", assetsAt)) != std::string::npos) {
                 const size_t arrayStart = body.find('[', assetsAt);
@@ -208,6 +209,14 @@ insert=needle+"""
                             ui.updateVersion = field(body, "tag_name", tagAt == std::string::npos ? 0 : tagAt);
                             ui.updateReleaseURL = field(body, "html_url", tagAt == std::string::npos ? 0 : tagAt);
                             ui.updateAssetURL = url;
+                            size_t checksumAt = 0;
+                            while ((checksumAt = assets.find("\\"name\\"", checksumAt)) != std::string::npos) {
+                                if (field(assets, "name", checksumAt) == "SHA256SUMS.txt") {
+                                    ui.updateChecksumURL = field(assets, "browser_download_url", checksumAt);
+                                    break;
+                                }
+                                checksumAt += 6;
+                            }
                             break;
                         }
                     }
@@ -217,12 +226,13 @@ insert=needle+"""
                 assetsAt = arrayEnd + 1;
             }
             ui.updateChecked = true;
-            ui.updateAvailable = !ui.updateVersion.empty() && ui.updateVersion != StoreState::kStoreVersion && !ui.updateAssetURL.empty();
+            ui.updateAvailable = !ui.updateVersion.empty() && ui.updateVersion != StoreState::kStoreVersion &&
+                                  !ui.updateAssetURL.empty() && !ui.updateChecksumURL.empty();
             if (body.find("\\"message\\": \\"Not Found\\"") != std::string::npos || ui.updateVersion.empty()) {
                 ui.updateStatus = "No published release yet. Test builds are not update releases.";
                 ui.updateAvailable = false;
-            } else if (ui.updateAssetURL.empty()) {
-                ui.updateStatus = "Release found, but its PKG-Store-PS4.pkg asset is missing.";
+            } else if (ui.updateAssetURL.empty() || ui.updateChecksumURL.empty()) {
+                ui.updateStatus = "Release found, but its PKG or matching SHA256SUMS.txt asset is missing.";
                 ui.updateAvailable = false;
             } else if (ui.updateAvailable) {
                 ui.updateStatus = "Update available: " + ui.updateVersion + ". Review the release before installing.";
