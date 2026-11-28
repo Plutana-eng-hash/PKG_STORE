@@ -31,35 +31,8 @@ edit("src/ui/Theme.h",[
 ("constexpr float kCardGapX = 24.0f;","constexpr float kCardGapX = 24.0f;"),
 ("constexpr float kCardPitchY = 219.0f;","constexpr float kCardPitchY = 278.0f;"),
 ("constexpr float kGridTop = 346.0f;","constexpr float kGridTop = 370.0f;")])
-edit("src/torrent.c", [
-("#define PIPE 8", "#define PIPE 12"),
-("#define MAX_CAND 2000", "#define MAX_CAND 6000"),
-("#define DHT_MAX 256", "#define DHT_MAX 512"),
-("queries<250", "queries<400"),
-("struct{uint32_t tx,ip;uint16_t port;int64_t sent;int used;} fl[8];", "struct{uint32_t tx,ip;uint16_t port;int64_t sent;int used;} fl[16];"),
-("for(int s=0;s<8;s++)if(fl[s].used&&tnow-fl[s].sent>3000)", "for(int s=0;s<16;s++)if(fl[s].used&&tnow-fl[s].sent>3000)"),
-("while(inflight<8&&queries<400)", "while(inflight<16&&queries<400)"),
-("now-c->since_choked>150000", "now-c->since_choked>30000"),
-("cd->retry_at=now+120000", "cd->retry_at=now+20000"),
-("if(now-last_opt>=30000&&n>4){last_opt=now;for(int k=0;k<MAX_CONN;k++)conns[k].optimistic=0;conns[order[4+session_random()%(n-4)]].optimistic=1;}", "if(now-last_opt>=15000&&n>4){last_opt=now;for(int k=0;k<MAX_CONN;k++)conns[k].optimistic=0;for(int slot=0;slot<2&&slot<n-4;slot++){int pick;do{pick=4+(int)(session_random()%(unsigned)(n-4));}while(conns[order[pick]].optimistic);conns[order[pick]].optimistic=1;}}"),
-("for(int s=0;s<8;s++)if(fl[s].used&&fl[s].tx==be32(tx->s)", "for(int s=0;s<16;s++)if(fl[s].used&&fl[s].tx==be32(tx->s)"),
-("&numwant=200&compact=1", "&numwant=400&compact=1"),
-("#define MIN_USEFUL_PEERS 5", "#define MIN_USEFUL_PEERS 8"),
-("#define MIN_ELIGIBLE_PEERS 10", "#define MIN_ELIGIBLE_PEERS 20"),
-("#define MAX_CONN 60", "#define MAX_CONN 80"),
-("#define MAX_HALF 24", "#define MAX_HALF 32"),
-("#define MAX_REQ 128", "#define MAX_REQ 256"),
-("int target=16+(int)(c->rate*1.5/BLOCK)", "int target=16+(int)(c->rate*3.0/BLOCK)"),
-("else{if(cd->fails<255)cd->fails++;unsigned shift=cd->fails?cd->fails-1:0;if(shift>3)shift=3;cd->retry_at=now+(15000LL<<shift);}", "else{if(cd->fails<255)cd->fails++;unsigned shift=cd->fails?cd->fails-1:0;if(shift>3)shift=3;cd->retry_at=now+(15000LL<<shift);}"),
-("else if(c->kind==K_CHOKED)cd->retry_at=now+120000;", "else if(c->kind==K_CHOKED)cd->retry_at=now+30000;"),
-("int max_half=socket_compat?12:MAX_HALF;", "int max_half=socket_compat?20:MAX_HALF;"),
-("attempted<8;attempted++", "attempted<16;attempted++")
-])
-edit("src/torrent.c", [
-("fill_requests(t,c,now);", "if(now-start>=10000)fill_requests(t,c,now);"),
-("if(now-last_report>=500){last_report=now;unsigned peers=0,choking=0;for(int k=0;k<MAX_CONN;k++)if(conns[k].state==PS_ACTIVE){peers++;if(conns[k].peer_choking)choking++;}\n            char ph[200];\n            if(g_last_block&&now-g_last_block<10000)snprintf(ph,sizeof ph,\"Downloading\");\n            else if(!known){unsigned ok=0,bad=0;char ds[120];pthread_mutex_lock(&st_lock);for(size_t i=0;i<ntrk;i++){if(trk[i].last_success)ok++;else if(trk[i].fails)bad++;}snprintf(ds,sizeof ds,\"%s\",dht_status);pthread_mutex_unlock(&st_lock);\n                snprintf(ph,sizeof ph,\"Finding peers (trackers: %u ok, %u failing; %s)\",ok,bad,ds);}\n            else if(!peers)snprintf(ph,sizeof ph,\"Connecting to peers: 0 connected, %u known\",(unsigned)known);\n            else snprintf(ph,sizeof ph,\"Waiting for peers to send data: %u connected, %u choking us\",peers,choking);\n            report_now(ph,peers);}",
-"if(now-last_report>=500){last_report=now;unsigned peers=0,choking=0,connecting=0;for(int k=0;k<MAX_CONN;k++){if(conns[k].state==PS_ACTIVE){peers++;if(conns[k].peer_choking)choking++;}else if(conns[k].state)connecting++;}\n            unsigned failed=stats.refused+stats.timeout+stats.unreach+stats.other+stats.hs_fail+stats.choked_out+stats.idle_out+stats.banned;\n            char ph[200];\n            if(now-start<10000)snprintf(ph,sizeof ph,\"Searching peers: %u connected, %u connecting, %u failed; download starts in %u s\",peers,connecting,failed,(unsigned)((10000-(now-start)+999)/1000));\n            else if(g_last_block&&now-g_last_block<10000)snprintf(ph,sizeof ph,\"Downloading: %u connected, %u failed\",peers,failed);\n            else if(!known){unsigned ok=0,bad=0;char ds[120];pthread_mutex_lock(&st_lock);for(size_t i=0;i<ntrk;i++){if(trk[i].last_success)ok++;else if(trk[i].fails)bad++;}snprintf(ds,sizeof ds,\"%s\",dht_status);pthread_mutex_unlock(&st_lock);\n                snprintf(ph,sizeof ph,\"Finding peers: %u connected, %u connecting, %u failed; trackers %u ok/%u failing; %s\",peers,connecting,failed,ok,bad,ds);}\n            else snprintf(ph,sizeof ph,\"Peers: %u connected, %u connecting, %u failed, %u choking us\",peers,connecting,failed,choking);\n            report_now(ph,peers);}")
-])
+
+
 edit("src/service_main.cpp",[
 ("#include <orbis/SystemService.h>","#include <orbis/SystemService.h>\n#include <orbis/libkernel.h>"),
 ("#ifdef NULLSTORE_PACKAGED_WORKER\nint runPackagedWorker(){",
@@ -125,14 +98,7 @@ edit("tools/build_icons.py",[
 ("bag = bag.resize((338, 338), Image.Resampling.LANCZOS)\n    image.alpha_composite(bag, (87, 22))","bag = bag.resize((338, 338), Image.Resampling.LANCZOS)\n    bag_alpha = bag.getchannel(\"A\")\n    bag = ImageOps.colorize(ImageOps.grayscale(bag.convert(\"RGB\")), black=(25, 9, 42), white=(225, 204, 255)).convert(\"RGBA\")\n    bag.putalpha(bag_alpha)\n    image.alpha_composite(bag, (87, 22))")
 ])
 
-# Peer scheduling fix: promote fresh tracker/DHT discoveries over stale resume-cache
-# entries, rank candidates by source and failure history, and cap concurrent dials.
-edit("src/torrent.c", [
-("static int add_candidate(uint32_t ip,uint16_t port,int src){\n    if(!valid_peer(ip,port))return 0;int added=0;\n    pthread_mutex_lock(&st_lock);\n    size_t i=0;for(;i<ncands;i++)if(cands[i].ip==ip&&cands[i].port==port)break;\n    if(i==ncands&&cands&&ncands<MAX_CAND){memset(&cands[ncands],0,sizeof cands[0]);cands[ncands].ip=ip;cands[ncands].port=port;cands[ncands].src=(uint8_t)src;ncands++;src_count[src]++;added=1;}\n    if(i<ncands)cands[i].seen=(uint32_t)time(NULL);\n    pthread_mutex_unlock(&st_lock);return added;\n}",
-"static int add_candidate(uint32_t ip,uint16_t port,int src){\n    if(!valid_peer(ip,port)||src<0||src>=SRC_COUNT)return 0;int added=0;\n    pthread_mutex_lock(&st_lock);\n    size_t i=0;for(;i<ncands;i++)if(cands[i].ip==ip&&cands[i].port==port)break;\n    if(i==ncands&&cands&&ncands<MAX_CAND){memset(&cands[ncands],0,sizeof cands[0]);cands[ncands].ip=ip;cands[ncands].port=port;cands[ncands].src=(uint8_t)src;ncands++;src_count[src]++;added=1;}\n    if(i<ncands){cand_t*cd=&cands[i];cd->seen=(uint32_t)time(NULL);if(src<cd->src){cd->src=(uint8_t)src;if(cd->state==C_IDLE&&cd->fails<3)cd->retry_at=0;}}\n    pthread_mutex_unlock(&st_lock);return added;\n}"),
-("int max_half=socket_compat?20:MAX_HALF;\n         for(int attempted=0;now>=session_current()->ctx_connect_retry_at&&open<conn_cap&&half<max_half&&attempted<16;attempted++){\n            int ci=-1;pthread_mutex_lock(&st_lock);\n            for(int pass=0;pass<3&&ci<0;pass++)for(size_t s=0;s<ncands;s++){size_t i=(cursor+s)%ncands;cand_t*cd=&cands[i];if(cd->state!=C_IDLE||cd->retry_at>now)continue;if(pass==0&&!cd->worked)continue;if(pass==1&&cd->fails)continue;ci=(int)i;cursor=(int)((i+1)%ncands);break;}\n            pthread_mutex_unlock(&st_lock);\n            if(ci<0)break;int began=conn_start(ci,now);if(!began)break;if(began>0){open++;half++;}}",
-"int max_half=socket_compat?8:12;\n         for(int attempted=0;now>=session_current()->ctx_connect_retry_at&&open<conn_cap&&half<max_half&&attempted<4;attempted++){\n            int ci=-1;pthread_mutex_lock(&st_lock);int best=0x7fffffff;\n            for(size_t i=0;i<ncands;i++){cand_t*cd=&cands[i];if(cd->state!=C_IDLE||cd->retry_at>now)continue;\n                int age=(int)((uint32_t)time(NULL)-cd->seen);if(age<0)age=0;if(age>3600)age=3600;\n                int score=(int)cd->src*100000+(int)cd->fails*1000+(cd->worked?0:100)+age/10;\n                if(score<best){best=score;ci=(int)i;}}\n            if(ci>=0)cursor=(ci+1)%(int)(ncands?ncands:1);\n            pthread_mutex_unlock(&st_lock);\n            if(ci<0)break;int began=conn_start(ci,now);if(!began)break;if(began>0){open++;half++;}}")
-]);
+
 
 # Auto-install completed single-PKG downloads, keep an install notification history,
 # and expose persistent auto-install + clear-history controls in Settings.
