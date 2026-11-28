@@ -13,6 +13,10 @@ def rep(rel, old, new, label):
     p.write_text(s.replace(old, new, 1), encoding="utf-8", newline="\n")
     print("Applied", label)
 
+rep("src/ui/StoreState.h",
+"""    bool updateScreen = false, updateCheckRequest = false, updateChecked = false, updateAvailable = false;""",
+"""    bool updateScreen = false, updateCheckRequest = false, updateDownloadRequest = false, updateChecked = false, updateAvailable = false;""", "update download request state")
+
 rep("src/app/Application.h",
 """    uint64_t installVersion_ = 0;""",
 """    uint64_t installVersion_ = 0;
@@ -54,8 +58,7 @@ block = r"""
                     const std::string filename = "PKG-Store-PS4.pkg";
                     const size_t nameAt = sums.find(filename);
                     if (nameAt != std::string::npos) {
-                        size_t line = sums.rfind('
-', nameAt);
+                        size_t line = sums.rfind('\\n', nameAt);
                         line = line == std::string::npos ? 0 : line + 1;
                         size_t end = sums.find_first_of(" 	", line);
                         if (end != std::string::npos && end - line == 64) expected = sums.substr(line, 64);
