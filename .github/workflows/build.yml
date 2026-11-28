@@ -144,6 +144,18 @@ jobs:
           exec dotnet "$PKGTOOL_DLL" "$@"
           SH
           chmod +x upstream/tools/ci/pkgtool.sh
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("upstream/tools/package.py")
+          s = p.read_text()
+          s = s.replace("            subprocess.run([str(Path(tool).resolve()),'pkg_build',str(project),temporary],cwd=project.parent,check=True)",
+                        "            print('PACKAGE: launching pkg_build into', temporary, flush=True)\n            subprocess.run([str(Path(tool).resolve()),'pkg_build',str(project),temporary],cwd=project.parent,check=True)\n            print('PACKAGE: pkg_build returned successfully', flush=True)")
+          s = s.replace("            packages=list(Path(temporary).glob('*.pkg'))",
+                        "            packages=list(Path(temporary).glob('*.pkg'))\n            print('PACKAGE: staged files:', [(x.name, x.stat().st_size) for x in packages], flush=True)")
+          s = s.replace("            packages[0].replace(output/packages[0].name)",
+                        "            packages[0].replace(output/packages[0].name)\n            print('PACKAGE: moved to', output/packages[0].name, flush=True)")
+          p.write_text(s)
+          PY
       - name: Regenerate purple icons from the original artwork
         working-directory: upstream
         run: python3 tools/build_icons.py
@@ -175,6 +187,8 @@ jobs:
           set -euo pipefail
           chmod +x tools/ci/pkgtool.sh
           make -j"$(nproc)" PKGTOOL="$GITHUB_WORKSPACE/upstream/tools/ci/pkgtool.sh" all build/service-installer.bin
+          echo "--- PKG files after make ---"
+          find build -maxdepth 2 -type f -name '*.pkg' -printf '%p %s bytes\n'
           test -s build/IV0000-NULL00001_00-NULLSTOR00000000.pkg
       - name: Validate installable PKG
         working-directory: upstream
