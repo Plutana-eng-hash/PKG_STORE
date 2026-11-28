@@ -24,7 +24,23 @@ edit("src/ui/Theme.h",[
 ("constexpr float kCardGapX = 24.0f;","constexpr float kCardGapX = 36.0f;"),
 ("constexpr float kCardPitchY = 219.0f;","constexpr float kCardPitchY = 254.0f;"),
 ("constexpr float kGridTop = 346.0f;","constexpr float kGridTop = 330.0f;")])
-edit("src/torrent.c", [("#define PIPE 8", "#define PIPE 12"), ("#define MAX_CONN 60", "#define MAX_CONN 72")])
+edit("src/torrent.c", [
+("#define PIPE 8", "#define PIPE 12"),
+("#define MAX_CAND 2000", "#define MAX_CAND 6000"),
+("#define DHT_MAX 256", "#define DHT_MAX 512"),
+("queries<250", "queries<400"),
+"struct{uint32_t tx,ip;uint16_t port;int64_t sent;int used;} fl[8];", "struct{uint32_t tx,ip;uint16_t port;int64_t sent;int used;} fl[16];"),
+("for(int s=0;s<8;s++)if(fl[s].used&&tnow-fl[s].sent>3000)", "for(int s=0;s<16;s++)if(fl[s].used&&tnow-fl[s].sent>3000)"),
+("while(inflight<8&&queries<250)", "while(inflight<16&&queries<400)"),
+("for(int s=0;s<8;s++)if(fl[s].used&&fl[s].tx==be32(tx->s)", "for(int s=0;s<16;s++)if(fl[s].used&&fl[s].tx==be32(tx->s)"),
+("&numwant=200&compact=1", "&numwant=400&compact=1"),
+("#define MIN_USEFUL_PEERS 5", "#define MIN_USEFUL_PEERS 8"),
+("#define MIN_ELIGIBLE_PEERS 10", "#define MIN_ELIGIBLE_PEERS 20"),
+("#define MAX_CONN 60", "#define MAX_CONN 80"),
+("#define MAX_HALF 24", "#define MAX_HALF 32"),
+("#define MAX_REQ 128", "#define MAX_REQ 256"),
+("int target=16+(int)(c->rate*1.5/BLOCK)", "int target=16+(int)(c->rate*3.0/BLOCK)")
+])
 edit("src/ui/StoreState.h", [("static constexpr int kGridColumns = 8;", "static constexpr int kGridColumns = 6;"), ("static constexpr int kGridPage = 24;", "static constexpr int kGridPage = 18;")])
 edit("src/sources_server.cpp",[
 ("NULL_store sources","PKG-Store sources"),("#0b1a14","#080610"),("#e8f5ee","#eee6fa"),
@@ -47,3 +63,9 @@ for folder in ("src","assets"):
         if n!=s:
             p.write_text(n,encoding="utf-8",newline="\n")
             print("Renamed",p.relative_to(root))
+
+edit("tools/build_icons.py",[
+("from PIL import Image, ImageDraw, ImageFont, ImageFilter","from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps"),
+("top, bottom = (3, 30, 22), (8, 64, 39)","top, bottom = (9, 4, 18), (42, 15, 72)"),
+("bag = bag.resize((338, 338), Image.Resampling.LANCZOS)\n    image.alpha_composite(bag, (87, 22))","bag = bag.resize((338, 338), Image.Resampling.LANCZOS)\n    bag_alpha = bag.getchannel(\"A\")\n    bag = ImageOps.colorize(ImageOps.grayscale(bag.convert(\"RGB\")), black=(25, 9, 42), white=(225, 204, 255)).convert(\"RGBA\")\n    bag.putalpha(bag_alpha)\n    image.alpha_composite(bag, (87, 22))")
+])
