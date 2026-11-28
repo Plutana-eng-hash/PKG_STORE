@@ -112,13 +112,15 @@ edit("src/app/Application.cpp",[
             }""","explain title mismatch"),
 ("""                autoInstallTitle_.clear();
             } else if (failed)""",
-"""                autoInstallTitle_.clear();
+"""                ui.installPicker = false;
+                autoInstallTitle_.clear();
                 autoInstallTitleId_.clear();
             } else if (failed)""","clear target after completion"),
 ("""            autoInstallTitle_.clear();
         }
     }""",
-"""            autoInstallTitle_.clear();
+"""            ui.installPicker = false;
+            autoInstallTitle_.clear();
             autoInstallTitleId_.clear();
         }
     }""","clear target after submitted completion")
