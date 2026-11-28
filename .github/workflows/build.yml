@@ -86,7 +86,7 @@ jobs:
           grep -rq ORBIS_SYSMODULE_INTERNAL_PAD "$root/include"
       - name: Run upstream host regression suite
         working-directory: upstream
-        run: make test HOST_CC=clang HOST_CXX=clang++
+        run: mkdir -p build && make test HOST_CC=clang HOST_CXX=clang++
       - name: Build app, setup app and worker
         working-directory: upstream
         run: make -j"$(nproc)" eboot build/service-installer.bin build/packaged-worker.bin
