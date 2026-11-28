@@ -124,6 +124,10 @@ while prev >= 0 and not tail[prev].strip():
 if prev < 0 or tail[prev].strip() != "};":
     raise SystemExit("StoreState aggregate terminator is missing")
 
+page_action = state.find("if (a == PAGE_NEXT")
+if page_action < 0:
+    raise SystemExit("PAGE_NEXT action handler disappeared")
+print("PAGEACTIONDEBUG", repr(state[max(0, page_action - 240):page_action + 420]))
 write("src/ui/StoreState.h", state)
 
 view = read("src/ui/StoreView.cpp")
