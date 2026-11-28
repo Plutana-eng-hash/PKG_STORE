@@ -368,7 +368,13 @@ edit("src/ui/StoreState.h", [
  """        if (libraryDeleteConfirm) {
             if (a == BACK) libraryDeleteConfirm=false;
             else if (a==UP||a==DOWN) menuChoice=1-menuChoice;
-            else if (a==CONFIRM) { if(menuChoice==1) libraryDeleteRequest=true; libraryDeleteConfirm=false; }
+            else if (a==CONFIRM) {
+                if(menuChoice==1) {
+                    if(librarySelected>=0&&librarySelected<int(libraryApps.size())&&libraryApps[librarySelected].kind=="PKG") libraryDeletePkgRequest=true;
+                    else libraryDeleteRequest=true;
+                }
+                libraryDeleteConfirm=false;
+            }
             return;
         }
         if (tab == TAB_LIBRARY) {
