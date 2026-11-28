@@ -121,7 +121,6 @@ jobs:
               ("      writer.WriteBody(pkg, project.ContentId, project.Passcode);", '      writer.WriteBody(pkg, project.ContentId, project.Passcode);\n      Console.WriteLine("FINALIZE: body written");'),
               ("      CalcBodyDigests(pkg, pkgStream);", '      CalcBodyDigests(pkg, pkgStream);\n      Console.WriteLine("FINALIZE: body digests complete");'),
               ("      writer.WriteHeader(pkg.Header);", '      writer.WriteHeader(pkg.Header);\n      Console.WriteLine("FINALIZE: header written");'),
-              ("      pkg.HeaderSignature = Crypto.RSA2048EncryptKey(Keys.PkgSignKey, header_sha256)", '      pkg.HeaderSignature = Crypto.RSA2048EncryptKey(Keys.PkgSignKey, header_sha256)')
           ]
           for old_stage, new_stage in stages:
               if old_stage not in patched:
