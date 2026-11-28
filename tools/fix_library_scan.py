@@ -118,6 +118,8 @@ v=v.replace('std::to_string(s.libraryApps.size()) + " installed applications" + 
 v=v.replace('"No user-installed apps found"','"No installed apps or PKG files found"')
 v=v.replace('r_.textCentered("Press L3 to rescan the PS4 application folders.", kScreenW * 0.5f, 592, kFontBody, kMuted);',
             'r_.textCentered("L3 rescans installed apps and PKG files in internal / USB storage.", kScreenW * 0.5f, 592, kFontBody, kMuted);')
+v=v.replace('r_.textCentered("L3 rescans installed apps and PKG files in internal / USB storage.", kScreenW * 0.5f, 592, kFontBody, kMuted);',
+            'r_.textCentered("L3 rescans installed apps and PKG files in internal / USB storage.", kScreenW * 0.5f, 592, kFontBody, kMuted);\\n        r_.textCentered(s.libraryScanStatus, kScreenW * 0.5f, 620, 17, kAccentBright);')
 v=v.replace('r_.textCentered(app.titleId.substr(0, 4), iconBox.x + iconBox.w * 0.5f,',
             'r_.textCentered(app.kind == "PKG" ? "PKG" : app.titleId.substr(0, 4), iconBox.x + iconBox.w * 0.5f,')
 v=v.replace('const std::string facts = app.titleId + kDot + "v" + (app.version.empty() ? "unknown" : app.version) +\n                                  kDot + (app.category.empty() ? "Installed app" : app.category);',
