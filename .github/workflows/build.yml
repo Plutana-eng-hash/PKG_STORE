@@ -40,6 +40,7 @@ jobs:
           git -C upstream checkout --detach "$UPSTREAM_REVISION"
           python3 tools/brand.py upstream
           python3 tools/fix_library_scan.py upstream
+          python3 tools/enhance_store.py upstream
       - name: Install build dependencies
         run: |
           sudo apt-get update
