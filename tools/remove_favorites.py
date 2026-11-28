@@ -95,14 +95,15 @@ if test_path.exists():
     test_path.write_text(test_source.replace(obsolete, "", 1), encoding="utf-8", newline="\n")
 
 # Keep the enclosing StoreState declaration syntactically complete after removals.
-# The upstream struct's closing brace is indented; match indentation explicitly.
+# The StoreState struct must end with a semicolon immediately before the namespace.
 state, terminators = re.subn(
-    r"\n[ \t]*}(?:[ \t]*\n)+[ \t]*} // namespace ns[ \t]*\n?$",
-    "\n};\n\n} // namespace ns\n",
+    r"\n([ \t]*)}(?=[ \t]*\n[ \t]*} // namespace ns[ \t]*\n?$)",
+    r"\n\1};",
     state, count=1)
-if terminators != 1 or not re.search(
+if not re.search(
         r"\n[ \t]*};[ \t]*\n[ \t]*} // namespace ns[ \t]*\n?$", state):
     raise SystemExit("StoreState struct terminator is missing after Favorites removal")
+
 write("src/ui/StoreState.h", state)
 
 view = read("src/ui/StoreView.cpp")
