@@ -16,7 +16,10 @@ patch("src/ui/StoreState.h",
 "bool libraryDeleteRequest = false, libraryDeletePkgRequest = false, libraryExportRequest = false;")
 p=root/"src/ui/StoreState.h"; s=p.read_text(encoding="utf-8")
 start=s.find("    std::string libraryScanStatus =")
-if start<0: raise SystemExit("Library scanner status marker missing")
+if start<0:
+    marker=s.find("    void scanInstalledApps() {")
+    if marker<0: raise SystemExit("Library scanner marker missing")
+    start=s.rfind("\n",0,marker)+1
 end=s.find("\n    // One source writes the title ID",start)
 if end<0: raise SystemExit("Library scanner end marker missing")
 scanner=r'''    std::string libraryScanStatus = "Not scanned";
@@ -99,7 +102,7 @@ scanner=r'''    std::string libraryScanStatus = "Not scanned";
     }
 '''
 s=s[:start]+scanner+s[end:]
-s=s.replace("#include <cerrno>","#include <cerrno>\n#include <cctype>\n#include <cstdio>")
+s=s.replace("#include <unistd.h>","#include <unistd.h>\n#include <cerrno>\n#include <cctype>\n#include <cstdio>")
 # The existing uninstall confirmation also confirms permanent PKG deletion.
 s=s.replace('if (menuChoice==1) libraryDeleteRequest=true;',
 '''if (menuChoice==1) {
