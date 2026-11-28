@@ -135,7 +135,7 @@ rep("src/ui/StoreView.cpp",
             r_.textLines("A newer PKG-Store package is attached to the latest approved GitHub Release.", x, frame.y + 470, kFontSmall, kMuted, width, 3);
             r_.textLines(s.updateAssetURL, x, frame.y + 550, kFontSmall, kAccentBright, width, 3);
         }
-        dialogHints(frame, {{{Key::Cross}, tr("Check for update")}, {{Key::Circle}, tr("Back")}});
+        dialogHints(frame, {{{Key::Cross}, tr(s.updateAvailable ? "Install update" : "Check for update")}, {{Key::Circle}, tr("Back")}});
         return;
     }
     const char* gridLabel = s.gridSize == 0 ? "Compact · 6 columns" : s.gridSize == 2 ? "Large covers · 4 columns" : "Balanced · 5 columns";
