@@ -41,8 +41,8 @@ if not version.startswith("v") or not version[1:].replace(".", "").isdigit():
 p = root / "src/ui/StoreState.h"
 s = p.read_text(encoding="utf-8")
 s = s.replace('static constexpr const char* kStoreVersion = "v0.1.4";',
-              'static constexpr const char* kStoreVersion = "' + '{version}' + '";', 1)
-p.write_text(s, encoding="utf-8", newline="\\n")
+              'static constexpr const char* kStoreVersion = "' + version + '";', 1)
+p.write_text(s, encoding="utf-8", newline="\n")
 print("Embedded store version", version)
 rep("src/ui/StoreState.h",
 """                if (name == "auto-install") autoInstall = value != 0;""",
