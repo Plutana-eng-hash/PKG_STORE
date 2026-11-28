@@ -30,7 +30,7 @@ rep("src/ui/StoreState.h",
     int gridSize = 1;
     bool updateScreen = false, updateCheckRequest = false, updateChecked = false, updateAvailable = false;
     std::string updateVersion, updateAssetURL, updateReleaseURL, updateStatus = "Not checked yet";
-    static constexpr const char* kStoreVersion = "v0.1.0";
+    static constexpr const char* kStoreVersion = "v0.1.1";
     int gridColumns() const { return gridSize == 0 ? 6 : gridSize == 2 ? 4 : 5; }
     int gridPage() const { return gridColumns() * 2; }""","grid/update state")
 rep("src/ui/StoreState.h",
