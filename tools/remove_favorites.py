@@ -94,9 +94,9 @@ if test_path.exists():
         raise SystemExit("Could not locate obsolete Favorites-only regression assertions")
     test_path.write_text(test_source.replace(obsolete, "", 1), encoding="utf-8", newline="\n")
 
-# Ensure the StoreState aggregate itself is closed before the namespace.
-# The preceding brace may close the final member function; never turn that
-# brace into a semicolon-only terminator.
+# The final brace from the upstream action handler can be consumed by
+# the Favorites block rewrite. The generated header must close StoreState
+# independently, immediately before closing namespace ns.
 state_lines = state.splitlines()
 namespace_line = next((i for i, line in enumerate(state_lines)
                        if line.strip() == "} // namespace ns"), -1)
@@ -107,14 +107,11 @@ while previous >= 0 and not state_lines[previous].strip():
     previous -= 1
 if previous < 0:
     raise SystemExit("StoreState closing brace is missing")
-if state_lines[previous].strip() != "};":
-    if state_lines[previous].strip() != "}":
-        raise SystemExit("Unexpected StoreState ending before namespace: " + state_lines[previous].strip())
-    state_lines.insert(namespace_line, "};")
+# Always emit the aggregate terminator as its own line. This deliberately
+# avoids treating an unrelated preceding "};" (for a local declaration or
+# nested aggregate) as the StoreState terminator.
+state_lines.insert(namespace_line, "};")
 state = "\n".join(state_lines) + "\n"
-# Assert the required C++ aggregate terminator is present immediately before
-# the namespace close; brace counting alone cannot distinguish member and
-# aggregate terminators in generated C++ containing raw literals.
 tail = state.splitlines()
 ns = next(i for i, line in enumerate(tail) if line.strip() == "} // namespace ns")
 prev = ns - 1
