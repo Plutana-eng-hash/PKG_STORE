@@ -437,3 +437,108 @@ edit("src/ui/StoreView.cpp", [
 edit("src/ui/StoreView.cpp", [
 ("// -- Dialogs ---------------------------------------------------------------------", libraryMethod + "// -- Dialogs ---------------------------------------------------------------------")
 ]);
+
+# Complete the five-tab labels after the earlier store-branding pass has renamed
+# the first four tabs. Keep the current icon asset untouched from this point on.
+edit("src/ui/StoreView.cpp", [
+('const char* const kTabs[] = { "Discover", "Saved", "New releases", "Downloads" };',
+ 'const char* const kTabs[] = { "Discover", "Saved", "New releases", "Downloads", "Library" };'),
+('const char* const kCollections[] = { "DISCOVER", "SAVED", "NEW RELEASES", "DOWNLOADS" };',
+ 'const char* const kCollections[] = { "DISCOVER", "SAVED", "NEW RELEASES", "DOWNLOADS", "LIBRARY" };')
+]);
+
+edit("src/app/Application.cpp", [
+("""bool checkDownloadLocation(const std::string& data, const std::string& base, std::string& why)
+{""",
+ """bool uninstallLibraryTitle(const std::string& titleId, std::string& error)
+{
+    if (titleId.size()!=9 || titleId.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")!=std::string::npos) {
+        error="Invalid application title ID."; return false;
+    }
+    int module=sceKernelLoadStartModule("libSceAppInstUtil.sprx",0,nullptr,0,nullptr,nullptr);
+    if(module<0){error="PS4 AppInstUtil service unavailable (code "+std::to_string(module)+").";return false;}
+    void *initSymbol=nullptr,*uninstallSymbol=nullptr,*termSymbol=nullptr;
+    if(sceKernelDlsym(module,"sceAppInstUtilInitialize",&initSymbol)<0 ||
+       sceKernelDlsym(module,"sceAppInstUtilAppUnInstall",&uninstallSymbol)<0){
+        error="This firmware does not expose the PS4 uninstall service.";return false;
+    }
+    using InitFn=int(*)(); using UninstallFn=int(*)(const char*); using TermFn=int(*)();
+    int initialized=reinterpret_cast<InitFn>(initSymbol)();
+    if(initialized<0){error="Could not initialize PS4 AppInstUtil (code "+std::to_string(initialized)+").";return false;}
+    int result=reinterpret_cast<UninstallFn>(uninstallSymbol)(titleId.c_str());
+    if(sceKernelDlsym(module,"sceAppInstUtilTerminate",&termSymbol)==0&&termSymbol)
+        reinterpret_cast<TermFn>(termSymbol)();
+    if(result<0){error="PS4 rejected the uninstall request (code "+std::to_string(result)+").";return false;}
+    return true;
+}
+
+bool exportLibraryPackage(const StoreState& ui,const StoreState::LibraryApp& app,std::string& error)
+{
+    if(!checkDownloadLocation(ui.data,ui.downloadBase,error))return false;
+    std::string source;
+    for(const auto& job:ui.jobs){
+        if(job.state!=DownloadState::Complete)continue;
+        std::string scanError;
+        const auto packages=scanPackages(ui.data,job.id,job.outputDir,scanError);
+        for(const auto& pkg:packages)if(pkg.titleId==app.titleId){source=pkg.path;break;}
+        if(!source.empty())break;
+    }
+    if(source.empty()){
+        error="The PS4 does not retain the original PKG after installation. Download the matching PKG first, then export it here.";
+        return false;
+    }
+    const std::string folder=ui.downloadBase+"/exports";
+    if(mkdir(folder.c_str(),0777)&&errno!=EEXIST){error="Could not create export folder (errno "+std::to_string(errno)+").";return false;}
+    const std::string destination=folder+"/"+app.titleId+".pkg";
+    if(source==destination){error="The package is already in the export folder.";return true;}
+    int in=open(source.c_str(),O_RDONLY);if(in<0){error="Could not open the downloaded PKG.";return false;}
+    int out=open(destination.c_str(),O_WRONLY|O_CREAT|O_TRUNC,0644);
+    if(out<0){close(in);error="Could not create the export on the selected drive.";return false;}
+    char buffer[1024*1024];bool ok=true;
+    for(;;){
+        ssize_t n=read(in,buffer,sizeof(buffer));if(n==0)break;
+        if(n<0){if(errno==EINTR)continue;ok=false;break;}
+        ssize_t offset=0;
+        while(offset<n){ssize_t wrote=write(out,buffer+offset,static_cast<size_t>(n-offset));
+            if(wrote<0&&errno==EINTR)continue;if(wrote<=0){ok=false;break;}offset+=wrote;}
+        if(!ok)break;
+    }
+    if(fsync(out)!=0)ok=false;int saved=errno;close(in);close(out);
+    if(!ok){unlink(destination.c_str());error="PKG export failed (errno "+std::to_string(saved)+").";return false;}
+    error="Exported "+app.titleId+".pkg to "+destination;return true;
+}
+
+bool checkDownloadLocation(const std::string& data, const std::string& base, std::string& why)
+{"""),
+("""    if (ui.refreshRequest) {
+        ui.refreshRequest = false;
+        refresh_->start(ui.sourceFilter, true);
+        ui.notice = "Refreshing the catalogue.";
+    }""",
+ """    if(ui.libraryRefreshRequest){
+        ui.libraryRefreshRequest=false;ui.scanInstalledApps();
+        ui.notice="Library refreshed: "+std::to_string(ui.libraryApps.size())+" apps found.";
+    }
+    if(ui.libraryDeleteRequest){
+        ui.libraryDeleteRequest=false;
+        if(ui.librarySelected>=0&&ui.librarySelected<int(ui.libraryApps.size())){
+            const auto app=ui.libraryApps[ui.librarySelected];std::string error;
+            if(uninstallLibraryTitle(app.titleId,error)){
+                ui.notice="Uninstall requested for "+app.title+".";
+                ui.scanInstalledApps();
+            }else ui.notice=error;
+        }
+    }
+    if(ui.libraryExportRequest){
+        ui.libraryExportRequest=false;
+        if(ui.librarySelected>=0&&ui.librarySelected<int(ui.libraryApps.size())){
+            std::string error;exportLibraryPackage(ui,ui.libraryApps[ui.librarySelected],error);ui.notice=error;
+        }
+    }
+
+    if (ui.refreshRequest) {
+        ui.refreshRequest = false;
+        refresh_->start(ui.sourceFilter, true);
+        ui.notice = "Refreshing the catalogue.";
+    }""")
+]);
