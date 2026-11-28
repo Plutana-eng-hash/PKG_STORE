@@ -27,12 +27,14 @@ else:
     if count != 1:
         raise SystemExit("could not locate modal bitmask initializer")
 
-try:
-    dialog_anchor = s.index("// Dialogs fade in")
-except ValueError:
-    dialog_anchor = s.index("const float shown = dialog_.update(dt);")
-start = s.index("        if (s.workerStarting) {", dialog_anchor)
-end_marker = "        r_.popOpacity();"
+# Anchor to the modal drawing block, not a comment or a specific formatting style.
+shown_at = s.index("const float shown = dialog_.update(dt);")
+open_at = s.index("if (open)", shown_at)
+match = re.search(r"if\\s*\\(s\\.workerStarting\\)\\s*\\{", s[open_at:])
+if not match:
+    raise SystemExit("could not locate worker modal branch inside the open-dialog block")
+start = open_at + match.start()
+end_marker = "r_.popOpacity();"
 end = s.index(end_marker, start)
 
 new_block = """        // Draw exactly one modal surface at a time. Input state can briefly have
