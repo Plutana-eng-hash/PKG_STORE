@@ -41,6 +41,7 @@ jobs:
           python3 tools/brand.py upstream
           python3 tools/fix_library_scan.py upstream
           python3 tools/features.py upstream
+          python3 tools/profile_game.py upstream
       - name: Install build dependencies
         run: |
           sudo apt-get update
