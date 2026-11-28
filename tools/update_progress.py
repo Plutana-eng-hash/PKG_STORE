@@ -54,8 +54,7 @@ def app(s):
                     const std::string filename = "PKG-Store-PS4.pkg";
                     const size_t nameAt = sums.find(filename);
                     if (nameAt != std::string::npos) {
-                        size_t line = sums.rfind('
-', nameAt);
+                        size_t line = sums.rfind(static_cast<char>(10), nameAt);
                         line = line == std::string::npos ? 0 : line + 1;
                         size_t end = sums.find_first_of(" 	", line);
                         if (end != std::string::npos && end - line == 64) expected = sums.substr(line, 64);
@@ -155,7 +154,7 @@ def app(s):
  # Ensure the updater worker is joined before renderer/state teardown.
  destructor='Application::~Application()\n{'
  if destructor not in s: raise SystemExit("Missing Application destructor")
- s=s.replace(destructor, destructor+'\\n    if (updateDownloadThread_.joinable()) updateDownloadThread_.join();',1)
+ s=s.replace(destructor, destructor+'\n    if (updateDownloadThread_.joinable()) updateDownloadThread_.join();',1)
  # Make sure no background thread outlives Application.
  return s
 
