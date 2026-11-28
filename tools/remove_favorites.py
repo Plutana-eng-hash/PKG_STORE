@@ -128,8 +128,9 @@ for rel in ("src/ui/StoreState.h", "src/ui/StoreView.cpp", "src/app/Application.
     if remaining:
         raise SystemExit("Favorites reference remains in " + rel + ": " + " || ".join(remaining[:12]))
 view = read("src/ui/StoreView.cpp")
-if '"Saved"' in view or '"SAVED"' in view:
-    raise SystemExit("The old Saved/Favorites tab label remains")
+saved_labels = [line.strip() for line in view.splitlines() if '"Saved"' in line or '"SAVED"' in line]
+if saved_labels:
+    raise SystemExit("The old Saved/Favorites tab label remains: " + " || ".join(saved_labels[:8]))
 if "constexpr int tabCount = 4;" not in read("src/ui/StoreState.h"):
     raise SystemExit("Four-tab navigation validation failed")
 print("Favorites removed from UI, state, persistence, and actions; four tabs remain.")
