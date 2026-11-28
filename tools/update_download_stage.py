@@ -18,35 +18,32 @@ patch("src/ui/StoreState.h",
 "update package ready state")
 
 patch("src/ui/StoreState.h",
-"""        if (tab == TAB_DOWNLOADS) {
-            if (a == MANAGE) { workerMenu = true; menuChoice = 0; return; }
-            const DownloadRow* job = jobs.empty() ? nullptr : &jobs[std::min(jobSelected, int(jobs.size()) - 1)];""",
-"""        if (tab == TAB_DOWNLOADS) {
-            if (a == MANAGE) { workerMenu = true; menuChoice = 0; return; }
-            if (updatePkgReady && a == SEARCH) { updateInstallRequest = true; return; }
-            const DownloadRow* job = jobs.empty() ? nullptr : &jobs[std::min(jobSelected, int(jobs.size()) - 1)];""",
-"Downloads install update action")
+"""            if (a == CONFIRM) {
+                if (updateAvailable) updateDownloadRequest = true;
+                else updateCheckRequest = true;
+            }""",
+"""            if (a == CONFIRM) {
+                if (updatePkgReady) updateInstallRequest = true;
+                else if (updateAvailable) updateDownloadRequest = true;
+                else updateCheckRequest = true;
+            }""",
+"same update popup changes from download to install")
 
 p=root/"src/ui/StoreView.cpp"
 view=p.read_text(encoding="utf-8")
-a=view.find("void StoreView::drawDownloads(StoreState& s)")
-b=view.find("\\nvoid StoreView::",a+10)
-if a<0: raise SystemExit("Missing drawDownloads function")
-fn=view[a:b if b>=0 else len(view)]
-needle='    r_.text(tr("Downloads"), kSafeX, 224, 46, kText);'
-if needle not in fn: raise SystemExit("Missing Downloads title")
-fn=fn.replace(needle,needle+"""
-    if (s.updatePkgReady) {
-        const Rect updateRow(kSafeX, 278.0f, kContentW, 52.0f);
-        ui::surface(r_, updateRow, kRowRadius, true);
-        r_.textFit("PKG-Store Update  ·  Downloaded and verified", updateRow.x + 24.0f,
-                   updateRow.y + 34.0f, kFontLabel, kAccentBright, updateRow.w - 48.0f);
-    }""",1)
-needle2="    std::vector<Hint> hints;"
-if needle2 not in fn: raise SystemExit("Missing Downloads hints")
-fn=fn.replace(needle2,'    std::vector<Hint> hints;\n    if (s.updatePkgReady) hints.push_back({ { Key::Triangle }, tr("Install Store Update") });',1)
-view=view[:a]+fn+view[(b if b>=0 else len(view)):]
-p.write_text(view,encoding="utf-8")
-print("Applied Downloads update file row and install hint")
+oldHint='{{Key::Cross}, tr(s.updateAvailable ? "Install update" : "Check for update")}'
+newHint='{{Key::Cross}, tr(s.updatePkgReady ? "Install update" : s.updateAvailable ? "Download update" : "Check for update")}'
+if oldHint not in view: raise SystemExit("Missing update popup action hint")
+view=view.replace(oldHint,newHint,1)
+oldStatus='r_.textLines(s.updateStatus, x, frame.y + 370, kFontBody, kText, width, 3);'
+newStatus=oldStatus+'''
+        if (s.updatePkgReady) {
+            r_.textLines("Update downloaded and verified. Press X to install it now.", x,
+                         frame.y + 445, kFontSmall, kAccentBright, width, 2);
+        }'''
+if oldStatus not in view: raise SystemExit("Missing update popup status")
+view=view.replace(oldStatus,newStatus,1)
+p.write_text(view,encoding="utf-8",newline="\\n")
+print("Applied same-popup Download → Install action")
 
-print("The verified updater PKG is now presented as a separate installable entry on Downloads.")
+print("The update popup now changes its Cross action from Download update to Install update after checksum verification.")
