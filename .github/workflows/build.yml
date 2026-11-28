@@ -44,7 +44,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang lld llvm make nasm python3 python3-pil
+          sudo apt-get install -y --no-install-recommends clang lld llvm make nasm python3 python3-pil zip
       - name: Regenerate purple icons from the original artwork
         working-directory: upstream
         run: python3 tools/build_icons.py
@@ -91,7 +91,7 @@ jobs:
               raise SystemExit("Build output is a ZIP archive, not a PS4 PKG.")
           print(f"Validated raw PS4 PKG: {pkg.stat().st_size} bytes")
           PY
-          (cd dist && sha256sum PKG-Store-PS4.pkg | tee SHA256SUMS.txt)
+          (cd dist && sha256sum PKG-Store-PS4.pkg | tee SHA256SUMS.txt && zip -0 -j PKG-Store-PS4.zip PKG-Store-PS4.pkg SHA256SUMS.txt)
       - name: Upload single PKG artifact
         uses: actions/upload-artifact@v4
         with:
@@ -109,7 +109,7 @@ jobs:
             echo "::error::No GitHub Release exists yet. Publish one manually once, then main builds will refresh its PKG asset."
             exit 1
           fi
-          gh release upload "$tag" upstream/dist/PKG-Store-PS4.pkg upstream/dist/SHA256SUMS.txt --clobber
+          gh release upload "$tag" upstream/dist/PKG-Store-PS4.pkg upstream/dist/PKG-Store-PS4.zip upstream/dist/SHA256SUMS.txt --clobber
           echo "Uploaded raw PKG and checksum to release $tag"
       - name: Publish approved GitHub Release
         if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
