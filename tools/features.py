@@ -30,8 +30,8 @@ rep("src/ui/StoreState.h",
 """    int selected = 0, tab = 0, sort = 0, key = 0;""",
 """    int selected = 0, tab = 0, sort = 0, key = 0;
     int gridSize = 1;
-    bool updateScreen = false, updateCheckRequest = true, updateChecked = false, updateAvailable = false;
-    std::string updateVersion, updateAssetURL, updateChecksumURL, updateReleaseURL, updateStatus = "Checking GitHub Releases…";
+    bool updateScreen = false, updateCheckRequest = false, updateChecked = false, updateAvailable = false;
+    std::string updateVersion, updateAssetURL, updateChecksumURL, updateReleaseURL, updateStatus = "Not checked yet";
     static constexpr const char* kStoreVersion = "v0.1.4";
     int gridColumns() const { return gridSize == 0 ? 6 : gridSize == 2 ? 4 : 5; }
     int gridPage() const { return gridColumns() * 2; }""","grid/update state")
@@ -256,7 +256,7 @@ insert = needle + r"""
                 } else if (ui.updateAvailable) {
                     ui.updateStatus = "Update available: " + ui.updateVersion + ". Press X to download and verify it.";
                 } else {
-                    ui.updateStatus = "Up to date (" + std::string(StoreState::kStoreVersion) + "). Latest release: " + ui.updateVersion + ".";
+                    ui.updateStatus = "No newer release. Installed version " + std::string(StoreState::kStoreVersion) + " is ahead of latest tag " + ui.updateVersion + ".";
                 }
             }
         }
