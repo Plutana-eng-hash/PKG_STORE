@@ -63,8 +63,7 @@ rep("src/ui/StoreState.h",
     int profileColor = 0;""",
     "profile and firmware fields")
 
-# Populate the current logged-in user's real name and user color through UserService.
-# The avatar badge uses the user's initials and PS4 profile color; no fake remote avatar is shown.
+# Populate the current logged-in user's identity and resolve the actual cached PS4 avatar PNG.
 rep("src/app/Application.cpp", "#include <cerrno>", "#include <cerrno>\n#include <cctype>\n#include <cstdio>", "avatar path and initials includes")
 rep("src/app/Application.cpp",
     "    ui_ = std::make_unique<StoreState>(kAssets, data_, profileData, localUserId, profileName);",
@@ -129,7 +128,9 @@ rep("src/ui/StoreView.cpp",
 rep("src/ui/StoreView.h",
     "    Texture logo_;",
     "    Texture logo_;\n    Texture profileAvatar_;\n    bool profileAvatarLoaded_ = false;",
-    "cache the real PS4 profile image");\n\n# Add firmware beneath the active-user name in the existing PS4 profile header.
+    "cache the real PS4 profile image");
+
+# Add firmware beneath the active-user name in the existing PS4 profile header.
 rep("src/ui/StoreView.cpp",
     'r_.text("PS4 USER " + std::to_string(s.profileId), profileX + 62.0f,',
     'r_.text("PS4 USER " + std::to_string(s.profileId), profileX + 62.0f,',
