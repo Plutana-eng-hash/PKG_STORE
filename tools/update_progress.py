@@ -165,14 +165,14 @@ def view(s):
             const float ratio = s.updateDownloadTotal
                 ? std::min(1.0f, static_cast<float>(s.updateDownloadBytes) / static_cast<float>(s.updateDownloadTotal))
                 : 0.0f;
-            const Rect track(x, frame.y + 465.0f, width, 22.0f);
+            const Rect track(x, frame.y + 610.0f, width, 22.0f);
             r_.roundedRect(track, 11.0f, Color::hex(0x252b45));
             if (ratio > 0.0f) r_.roundedRect(Rect(track.x, track.y, track.w * ratio, track.h), 11.0f, kAccentBright);
             const auto mb = [](uint64_t n) { return std::to_string(n / (1024 * 1024)) + " MB"; };
             const std::string pct = s.updateDownloadTotal ? std::to_string(static_cast<int>(ratio * 100.0f)) + "%" : "Connecting…";
             r_.text(pct + "   " + mb(s.updateDownloadBytes) + " / " +
                     (s.updateDownloadTotal ? mb(s.updateDownloadTotal) : std::string("calculating size")),
-                    x, frame.y + 515.0f, kFontSmall, kText);
+                    x, frame.y + 655.0f, kFontSmall, kText);
         }'''
  if needle not in s: raise SystemExit("Missing update status render anchor")
  return s.replace(needle,insert,1)
