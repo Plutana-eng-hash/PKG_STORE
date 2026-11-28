@@ -554,3 +554,7 @@ edit("src/ui/StoreState.h", [
 ("if(a==TAB_PREV||a==TAB_NEXT)tab=(tab+(a==TAB_NEXT?1:4))%5;",
  "if(a==TAB_PREV||a==TAB_NEXT){tab=(tab+(a==TAB_NEXT?1:4))%5;if(tab<=TAB_RECENT)filter();}")
 ]);
+
+edit("src/app/Application.cpp", [
+("char buffer[1024*1024];bool ok=true;", "char buffer[64*1024];bool ok=true;")
+]);
