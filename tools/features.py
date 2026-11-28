@@ -189,7 +189,7 @@ insert=needle+"""
             };
             ui.updateVersion = field(body, "tag_name", 0);
             ui.updateReleaseURL = field(body, "html_url", 0);
-            const size_t asset = body.find("\\"name\\": \\"PKG-Store-PS4.zip\\"");
+            const size_t asset = body.find("\\"name\\": \\"PKG-Store-PS4.pkg\\"");
             ui.updateAssetURL = asset == std::string::npos ? std::string() : field(body, "browser_download_url", asset);
             ui.updateChecked = true;
             ui.updateAvailable = !ui.updateVersion.empty() && ui.updateVersion != StoreState::kStoreVersion && !ui.updateAssetURL.empty();
@@ -197,7 +197,7 @@ insert=needle+"""
                 ui.updateStatus = "No published release yet. Test builds are not update releases.";
                 ui.updateAvailable = false;
             } else if (ui.updateAssetURL.empty()) {
-                ui.updateStatus = "Release found, but its PKG-Store-PS4.zip asset is missing.";
+                ui.updateStatus = "Release found, but its PKG-Store-PS4.pkg asset is missing.";
                 ui.updateAvailable = false;
             } else if (ui.updateAvailable) {
                 ui.updateStatus = "Update available: " + ui.updateVersion + ". Review the release before installing.";
