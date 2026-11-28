@@ -50,7 +50,6 @@ jobs:
           python3 tools/install_batch_library_art.py upstream
           python3 tools/overlay_layout_fix.py upstream
           python3 tools/profile_header.py upstream
-          python3 tools/remove_favorites.py upstream
           python3 tools/update_progress.py upstream
       - name: Install build dependencies
         run: |
