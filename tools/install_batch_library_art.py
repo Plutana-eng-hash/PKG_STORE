@@ -91,7 +91,8 @@ patch("src/ui/StoreView.cpp",
 # matching title ID exists, and falls back to the installed app icon otherwise.
 patch("src/ui/StoreView.cpp",
 """        const Rect art(card.x+12,card.y+12,card.w-24,178);
-        const std::string cacheKey=app.titleId.empty()?app.pkgPath:app.titleId;""",
+        const std::string cacheKey=app.kind=="PKG" ? (app.pkgPath.empty()?app.titleId:app.pkgPath) :
+            (app.titleId.empty()?app.appPath:app.titleId);""",
 """        const Rect art(card.x+12,card.y+12,card.w-24,178);
         const Cover* catalogueCover=nullptr;
         if(!app.titleId.empty()) {
@@ -105,8 +106,11 @@ patch("src/ui/StoreView.cpp",
 patch("src/ui/StoreView.cpp",
 """        if(found!=libraryIcons_.end()&&found->second.valid()) r_.imageCover(found->second,art);
         else {""",
-"""        if(catalogueCover && catalogueCover->texture.valid()) r_.imageCover(catalogueCover->texture,art);
-        else if(found!=libraryIcons_.end()&&found->second.valid()) r_.imageCover(found->second,art);
+"""        // Installed titles must use their own local sce_sys/icon0.png first.
+        // A catalogue cover is only a fallback, never a replacement for the
+        // icon shipped with the actual installed application.
+        if(found!=libraryIcons_.end()&&found->second.valid()) r_.imageCover(found->second,art);
+        else if(catalogueCover && catalogueCover->texture.valid()) r_.imageCover(catalogueCover->texture,art);
         else {""", "catalogue cover rendering")
 
 # Match Discover's 6-column density, two rows per page, and page indicator.
