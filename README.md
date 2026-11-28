@@ -15,3 +15,7 @@ The upstream engine already supports tracker and DHT peer discovery. The derivat
 
 ## License
 GPL-3.0 applies to this derivative. The upstream checkout, including its license and notices, is included in every build. PKG-Store is independent and not affiliated with Sony.
+
+
+## USB / external download storage
+Open **Settings → Download location**. The picker lists internal storage and any USB volumes the PS4 has mounted (USB 0–7). Choose a drive, then choose **Use this folder** or browse into a folder. PKG-Store checks that the selected volume is mounted, writable, and can create its downloads directory before saving it. New downloads go to that destination; existing queue entries keep their original paths. Keep the drive connected while downloading or installing packages from it. If a USB drive does not appear, reconnect it and check that the PS4 has mounted it and that it is writable.
