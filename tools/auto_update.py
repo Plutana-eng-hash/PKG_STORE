@@ -145,14 +145,13 @@ block = r"""
                 if (task.path != updatePkgPath_) continue;
                 if (task.state == InstallState::Complete) {
                     unlink(updatePkgPath_.c_str());
-                    ui.updateStatus = "Update installed. Temporary PKG deleted; reopen PKG-Store.";
+                    ui.updatePkgReady = false;
+                    ui.updateStatus = "Update installed successfully. Downloaded PKG deleted; reopen PKG-Store.";
                     updateInstallQueued_ = false;
                     updatePkgPath_.clear();
                 } else if (task.state == InstallState::Error || task.state == InstallState::Unavailable) {
-                    unlink(updatePkgPath_.c_str());
-                    ui.updateStatus = "Update installation failed: " + task.note + ". Temporary PKG deleted.";
+                    ui.updateStatus = "Update installation failed: " + task.note + ". PKG kept in Downloads so you can retry.";
                     updateInstallQueued_ = false;
-                    updatePkgPath_.clear();
                 } else {
                     ui.updateStatus = installStatusText(task);
                 }
