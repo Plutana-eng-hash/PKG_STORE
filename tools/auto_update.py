@@ -57,7 +57,7 @@ block = r"""
                 ui.updateStatus = "Cannot create the temporary update folder.";
             } else {
                 updatePkgPath_ = dir + "/PKG-Store-PS4.pkg";
-                const std::string sumsURL = "https://github.com/Plutana-eng-hash/PKG_STORE/releases/latest/download/SHA256SUMS.txt";
+                const std::string sumsURL = ui.updateChecksumURL;
                 std::string sums, expected;
                 if (!portalSocketFetch(sumsURL, sums, 4096, "https://github.com/")) {
                     ui.updateStatus = "Could not fetch the update checksum.";
