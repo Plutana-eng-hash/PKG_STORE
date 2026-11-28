@@ -189,7 +189,7 @@ jobs:
           make -j"$(nproc)" PKGTOOL="$GITHUB_WORKSPACE/upstream/tools/ci/pkgtool.sh" all build/service-installer.bin
           echo "--- PKG files after make ---"
           find build -maxdepth 2 -type f -name '*.pkg' -printf '%p %s bytes\n'
-          test -s build/IV0000-NULL00001_00-NULLSTOR00000000.pkg
+          test -s build/IV0000-PKGS00001_00-PKGSTORE00000000.pkg
       - name: Validate installable PKG
         working-directory: upstream
         run: make validate PKGTOOL="$GITHUB_WORKSPACE/upstream/tools/ci/pkgtool.sh"
@@ -198,7 +198,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp build/IV0000-NULL00001_00-NULLSTOR00000000.pkg dist/PKG-Store-PS4.pkg
+          cp build/IV0000-PKGS00001_00-PKGSTORE00000000.pkg dist/PKG-Store-PS4.pkg
           python3 - <<'PY'
           from pathlib import Path
           pkg = Path("dist/PKG-Store-PS4.pkg")
