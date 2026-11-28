@@ -101,7 +101,9 @@ edit("tests/test_catalog.cpp", [
     ('offline.action(PAGE_NEXT);\n        assert(offline.selected == StoreState::kGridPage);',
      'if (offline.visible.size() > static_cast<size_t>(offline.gridPage())) { offline.action(PAGE_NEXT); assert(offline.selected == offline.gridPage()); } else { offline.action(PAGE_NEXT); assert(offline.selected == 0); }'),
     ('ui.action(PAGE_NEXT);assert(ui.selected==StoreState::kGridPage);ui.action(PAGE_PREV);assert(ui.selected==0);',
-     'if(ui.visible.size()>static_cast<size_t>(ui.gridPage())){ui.action(PAGE_NEXT);assert(ui.selected==ui.gridPage());ui.action(PAGE_PREV);assert(ui.selected==0);}else{ui.action(PAGE_NEXT);assert(ui.selected==0);}')
+     'if(ui.visible.size()>static_cast<size_t>(ui.gridPage())){ui.action(PAGE_NEXT);assert(ui.selected==ui.gridPage());ui.action(PAGE_PREV);assert(ui.selected==0);}else{ui.action(PAGE_NEXT);assert(ui.selected==0);}'),
+    ('        g.action(CONFIRM);\n        assert(g.detail && g.variantSelected == 0 && !g.canDownloadVersion());',
+     '        g.action(CONFIRM);\n        std::cerr << "CATALOGDBG detail=" << g.detail << " selected=" << g.selected << " tab=" << g.tab << " dialog=" << g.dialogOpen() << " sourcePicker=" << g.sourcePicker << " keyboard=" << g.keyboard << " settings=" << g.settings << " update=" << g.updateScreen << " installPicker=" << g.installPicker << " libraryDelete=" << g.libraryDeleteConfirm << " performance=" << g.libraryPerformanceMenu << " group=" << (g.currentGroup() ? g.currentGroup()->size() : 0) << " CONFIRM=" << CONFIRM << "\\\\n";\n        assert(g.detail && g.variantSelected == 0 && !g.canDownloadVersion());')
 ])
 
 edit("tools/build_icons.py",[
