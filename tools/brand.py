@@ -293,3 +293,147 @@ edit("src/ui/StoreView.cpp", [
 ("kSafeX + static_cast<float>(column) * (kCardW + kCardGapX)",
  "kSafeX + 71.0f + static_cast<float>(column) * (kCardW + kCardGapX)")
 ]);
+
+edit("src/ui/StoreState.h", [
+("enum Tab { TAB_ALL = 0, TAB_FAVORITES = 1, TAB_RECENT = 2, TAB_DOWNLOADS = 3 };",
+ "enum Tab { TAB_ALL = 0, TAB_FAVORITES = 1, TAB_RECENT = 2, TAB_DOWNLOADS = 3, TAB_LIBRARY = 4 };"),
+("#include <dirent.h>", "#include <dirent.h>\n#include <sys/stat.h>"),
+("    std::vector<DownloadRow> jobs;",
+ """    struct LibraryApp { std::string titleId, title, version, category, appPath, iconPath; };
+    std::vector<LibraryApp> libraryApps;
+    int librarySelected = 0;
+    bool libraryRefreshRequest = false, libraryDeleteConfirm = false;
+    bool libraryDeleteRequest = false, libraryExportRequest = false;
+    std::vector<DownloadRow> jobs;"""),
+("        filter();\n    }\n\n    // One source writes the title ID into its titles;",
+ """        scanInstalledApps();
+        filter();
+    }
+
+    static uint32_t sfoU32(const std::string& b, size_t p) {
+        if (p + 4 > b.size()) return 0;
+        return uint32_t((unsigned char)b[p]) | (uint32_t((unsigned char)b[p+1]) << 8) |
+               (uint32_t((unsigned char)b[p+2]) << 16) | (uint32_t((unsigned char)b[p+3]) << 24);
+    }
+    static std::string sfoText(const std::string& b, const char* key) {
+        if (b.size() < 20 || b.compare(0, 4, "\\0PSF", 4) != 0) return {};
+        const uint32_t kt=sfoU32(b,8), dt=sfoU32(b,12), n=sfoU32(b,16);
+        if (n > 4096 || kt >= b.size() || dt >= b.size()) return {};
+        for (uint32_t i=0;i<n;i++) {
+            const size_t e=20+size_t(i)*16; if(e+16>b.size()) break;
+            const uint16_t ko=uint16_t((unsigned char)b[e]) | (uint16_t((unsigned char)b[e+1])<<8);
+            const uint32_t len=sfoU32(b,e+4), vo=sfoU32(b,e+12);
+            const size_t kp=size_t(kt)+ko, vp=size_t(dt)+vo;
+            if(kp>=b.size()||vp>b.size()||len>b.size()-vp) continue;
+            const size_t ke=b.find('\\0',kp); if(ke==std::string::npos||ke-kp>128||b.compare(kp,ke-kp,key)!=0) continue;
+            size_t z=0; while(z<len&&b[vp+z]!='\\0') ++z;
+            if(z>512) return {}; return b.substr(vp,z);
+        }
+        return {};
+    }
+    void scanInstalledApps() {
+        libraryApps.clear();
+#ifndef PORTAL_HOST
+        const char* roots[]={"/user/app","/mnt/ext0/user/app","/mnt/ext1/user/app"};
+        std::set<std::string> seen;
+        for(const char* root:roots) {
+            DIR* d=opendir(root); if(!d) continue;
+            while(auto* ent=readdir(d)) {
+                const std::string id=ent->d_name;
+                if(id=="."||id==".."||id.size()!=9||
+                   id.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")!=std::string::npos||
+                   !seen.insert(id).second) continue;
+                const std::string path=std::string(root)+"/"+id;
+                struct stat st={}; if(stat(path.c_str(),&st)||!S_ISDIR(st.st_mode)) continue;
+                std::string sfo=readFile(path+"/sce_sys/param.sfo");
+                if(sfo.empty()) sfo=readFile("/user/appmeta/"+id+"/param.sfo");
+                LibraryApp app; app.titleId=id; app.title=sfoText(sfo,"TITLE");
+                app.version=sfoText(sfo,"APP_VER"); app.category=sfoText(sfo,"CATEGORY");
+                if(app.title.empty()) app.title=id;
+                app.appPath=path; app.iconPath="/user/appmeta/"+id+"/icon0.png";
+                if(access(app.iconPath.c_str(),R_OK)!=0) app.iconPath=path+"/sce_sys/icon0.png";
+                libraryApps.push_back(std::move(app));
+            }
+            closedir(d);
+        }
+        std::sort(libraryApps.begin(),libraryApps.end(),[](const LibraryApp&a,const LibraryApp&b){return lower(a.title)<lower(b.title);});
+#endif
+        librarySelected=std::max(0,std::min(librarySelected,int(libraryApps.size())-1));
+    }
+
+    // One source writes the title ID into its titles;"""),
+("return workerStarting || confirmWorkerRemoval || removeMenu || workerMenu || settings || sourceFilterPicker || sortPicker || debridPicker || downloadLocationPicker || installPicker || trailerOpen || screenshotOpen || versionPicker ||",
+ "return workerStarting || confirmWorkerRemoval || removeMenu || workerMenu || settings || sourceFilterPicker || sortPicker || debridPicker || downloadLocationPicker || installPicker || trailerOpen || screenshotOpen || versionPicker || libraryDeleteConfirm ||"),
+("        if (tab == TAB_DOWNLOADS) {",
+ """        if (libraryDeleteConfirm) {
+            if (a == BACK) libraryDeleteConfirm=false;
+            else if (a==UP||a==DOWN) menuChoice=1-menuChoice;
+            else if (a==CONFIRM) { if(menuChoice==1) libraryDeleteRequest=true; libraryDeleteConfirm=false; }
+            return;
+        }
+        if (tab == TAB_LIBRARY) {
+            if(a==BACK){tab=TAB_ALL;return;}
+            if(a==UP) librarySelected=std::max(0,librarySelected-1);
+            if(a==DOWN) librarySelected=std::min(std::max(0,int(libraryApps.size())-1),librarySelected+1);
+            if(a==MANAGE) libraryRefreshRequest=true;
+            if(a==SEARCH&&!libraryApps.empty()){libraryDeleteConfirm=true;menuChoice=0;}
+            if(a==FAVORITE&&!libraryApps.empty())libraryExportRequest=true;
+            if(a==TAB_PREV||a==TAB_NEXT)tab=(tab+(a==TAB_NEXT?1:4))%5;
+            return;
+        }
+        if (tab == TAB_DOWNLOADS) {"""),
+("tab = a == TAB_NEXT ? TAB_ALL : TAB_RECENT;", "tab = (tab + (a == TAB_NEXT ? 1 : 4)) % 5;"),
+("tab = (tab + (a == TAB_NEXT ? 1 : 3)) % 4;", "tab = (tab + (a == TAB_NEXT ? 1 : 4)) % 5;")
+]);
+
+edit("src/ui/StoreView.h", [
+("    void drawDownloads(StoreState& s);", "    void drawDownloads(StoreState& s);\n    void drawLibrary(StoreState& s);"),
+("    Texture logo_;", "    Texture logo_;\n    std::map<std::string, Texture> libraryIcons_;")
+]);
+
+edit("src/ui/StoreView.cpp", [
+('const char* const kTabs[] = { "All games", "Favorites", "2024 & newer", "Downloads" };',
+ 'const char* const kTabs[] = { "Discover", "Saved", "New releases", "Downloads", "Library" };'),
+('const char* const kCollections[] = { "ALL GAMES", "FAVORITES", "2024 & NEWER", "DOWNLOADS" };',
+ 'const char* const kCollections[] = { "DISCOVER", "SAVED", "NEW RELEASES", "DOWNLOADS", "LIBRARY" };'),
+("    for (int i = 0; i < 4; ++i) {", "    for (int i = 0; i < 5; ++i) {"),
+("kTabFirstX + 3.0f * kTabPitch + kTabWidth + 22.0f", "kTabFirstX + 4.0f * kTabPitch + kTabWidth + 22.0f"),
+("""    const bool queue = s.tab == TAB_DOWNLOADS;
+    drawTabBar(s);
+    if (queue) {
+        drawDownloads(s);
+    } else {
+        drawFocusedGame(s);
+        drawGrid(s);
+        drawCatalogueHints(s);
+    }
+
+    gamePage_.set(!queue && s.detail && s.current() ? 1.0f : 0.0f);""",
+ """    const bool queue = s.tab == TAB_DOWNLOADS;
+    const bool library = s.tab == TAB_LIBRARY;
+    drawTabBar(s);
+    if (queue) drawDownloads(s);
+    else if (library) drawLibrary(s);
+    else { drawFocusedGame(s); drawGrid(s); drawCatalogueHints(s); }
+
+    gamePage_.set(!queue && !library && s.detail && s.current() ? 1.0f : 0.0f);"""),
+("    if (page > 0.01f && !queue && s.current()) {", "    if (page > 0.01f && !queue && !library && s.current()) {"),
+("(s.trailerOpen ? 2048u : 0u) | (s.screenshotOpen ? 4096u : 0u) | (s.versionPicker ? 8192u : 0u);",
+ "(s.trailerOpen ? 2048u : 0u) | (s.screenshotOpen ? 4096u : 0u) | (s.versionPicker ? 8192u : 0u) | (s.libraryDeleteConfirm ? 16384u : 0u);"),
+("        if (s.workerStarting) {",
+ """        if (s.libraryDeleteConfirm) {
+            const Rect frame = dialog(900, 390, "Uninstall this application?");
+            const auto& app=s.libraryApps[std::min(s.librarySelected,std::max(0,int(s.libraryApps.size())-1))];
+            r_.textFit(app.title+"  ·  "+app.titleId,frame.x+56,frame.y+150,kFontBody,kText,frame.w-112);
+            r_.textFit("Uses the PS4 application manager. Saved data is not included.",frame.x+56,frame.y+205,kFontSmall,kMuted,frame.w-112);
+            option(box(frame.x+56,frame.y+250,frame.w-112,54),"Keep installed",kFontBody,s.menuChoice==0);
+            option(box(frame.x+56,frame.y+312,frame.w-112,54),"Uninstall app",kFontBody,s.menuChoice==1);
+            dialogHints(frame, {{{Key::Cross},tr("Select")},{{Key::Circle},tr("Back")}});
+        } else if (s.workerStarting) {"""),
+('r_.text("NULL_store", kSafeX + 62.0f, ui::baseline(r_, centerY, 30), 30, kText);',
+ 'r_.text("PKG-Store", kSafeX + 62.0f, ui::baseline(r_, centerY, 30), 30, kText);')
+]);
+
+edit("src/ui/StoreView.cpp", [
+("// -- Dialogs ---------------------------------------------------------------------", libraryMethod + "// -- Dialogs ---------------------------------------------------------------------")
+]);
