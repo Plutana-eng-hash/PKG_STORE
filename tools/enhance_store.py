@@ -40,7 +40,7 @@ patch("src/ui/StoreState.h",[
                                  "\\n";''','''                                 "\\nofficial-art=" + (officialArt ? "1" : "0") + "\\ndebrid=" + std::to_string(debrid) +
                                  "\\ngrid-size=" + std::to_string(gridSize) + "\\n";'''),
 ('''versionPicker || libraryDeleteConfirm || updateScreen ||
-               sourcePicker || keyboard;''','''versionPicker || updateScreen ||
+               sourcePicker || keyboard;''','''versionPicker || libraryDeleteConfirm || updateScreen ||
                sourcePicker || keyboard;'''),
 ('''        if (updateScreen) {
             if (a == BACK || a == SETTINGS) { updateScreen = false; return; }
@@ -80,6 +80,14 @@ patch("src/ui/StoreState.h",[
                     updateStatus = "Checking GitHub Releases…";
                     break;''','''                case SETTING_REFRESH:
                     refreshRequest = true;
+                    break;
+                case SETTING_AUTO_INSTALL:
+                    autoInstall = !autoInstall;
+                    saveSettings();
+                    notice = autoInstall ? "Auto-install enabled for single-package downloads." : "Auto-install disabled.";
+                    break;
+                case SETTING_CLEAR_NOTIFICATIONS:
+                    clearInstallNotifications();
                     break;
                 case SETTING_GRID_SIZE:
                     gridSize = (gridSize + 1) % 3;
