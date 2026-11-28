@@ -127,7 +127,7 @@ jobs:
             exit 1
           fi
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" upstream/dist/PKG-Store-PS4.pkg upstream/dist/SHA256SUMS.txt --clobber
+            gh release upload "$RELEASE_TAG" upstream/dist/PKG-Store-PS4.pkg upstream/dist/PKG-Store-PS4.zip upstream/dist/SHA256SUMS.txt --clobber
           else
             gh release create "$RELEASE_TAG" upstream/dist/PKG-Store-PS4.pkg upstream/dist/SHA256SUMS.txt \
               --title "PKG-Store $RELEASE_TAG" \
