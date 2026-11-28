@@ -34,6 +34,7 @@ edit("src/torrent.c", [
 ("while(inflight<8&&queries<400)", "while(inflight<16&&queries<400)"),
 ("now-c->since_choked>150000", "now-c->since_choked>30000"),
 ("cd->retry_at=now+120000", "cd->retry_at=now+20000"),
+("if(now-last_opt>=30000&&n>4){last_opt=now;for(int k=0;k<MAX_CONN;k++)conns[k].optimistic=0;conns[order[4+session_random()%(n-4)]].optimistic=1;}", "if(now-last_opt>=15000&&n>4){last_opt=now;for(int k=0;k<MAX_CONN;k++)conns[k].optimistic=0;for(int slot=0;slot<2&&slot<n-4;slot++){int pick;do{pick=4+(int)(session_random()%(unsigned)(n-4));}while(conns[order[pick]].optimistic);conns[order[pick]].optimistic=1;}}"),
 ("for(int s=0;s<8;s++)if(fl[s].used&&fl[s].tx==be32(tx->s)", "for(int s=0;s<16;s++)if(fl[s].used&&fl[s].tx==be32(tx->s)"),
 ("&numwant=200&compact=1", "&numwant=400&compact=1"),
 ("#define MIN_USEFUL_PEERS 5", "#define MIN_USEFUL_PEERS 8"),
