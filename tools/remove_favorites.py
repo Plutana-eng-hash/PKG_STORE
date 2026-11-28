@@ -94,17 +94,26 @@ if test_path.exists():
         raise SystemExit("Could not locate obsolete Favorites-only regression assertions")
     test_path.write_text(test_source.replace(obsolete, "", 1), encoding="utf-8", newline="\n")
 
-# Keep the enclosing StoreState declaration syntactically complete after removals.
-# Close the final StoreState brace before the namespace, independent of blank lines.
-namespace_pos = state.rfind("} // namespace ns")
-if namespace_pos < 0:
+# Close the StoreState struct by editing the exact line before the namespace.
+# Do not search for an arbitrary preceding brace: nested methods and comments
+# can contain braces and make rfind() target the wrong location.
+state_lines = state.splitlines()
+namespace_line = next((i for i, line in enumerate(state_lines)
+                       if line.strip() == "} // namespace ns"), -1)
+if namespace_line < 0:
     raise SystemExit("StoreState namespace terminator is missing")
-brace_pos = state.rfind("}", 0, namespace_pos)
-if brace_pos < 0:
+struct_line = namespace_line - 1
+while struct_line >= 0 and not state_lines[struct_line].strip():
+    struct_line -= 1
+if struct_line < 0:
     raise SystemExit("StoreState closing brace is missing")
-if not state[brace_pos + 1:namespace_pos].lstrip().startswith(";"):
-    state = state[:brace_pos] + "};" + state[brace_pos + 1:]
-if not re.search(r"};\s*} // namespace ns", state):
+closing = state_lines[struct_line].strip()
+if closing == "}":
+    state_lines[struct_line] = state_lines[struct_line].rstrip() + ";"
+elif closing != "};":
+    raise SystemExit("Unexpected StoreState ending before namespace: " + closing)
+state = "\\n".join(state_lines) + "\\n"
+if state_lines[struct_line].strip() != "};":
     raise SystemExit("StoreState struct terminator is missing after Favorites removal")
 
 write("src/ui/StoreState.h", state)
