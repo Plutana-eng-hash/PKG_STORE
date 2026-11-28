@@ -78,7 +78,7 @@ for folder in ("src","assets"):
 
 edit("tools/build_icons.py",[
 ("from PIL import Image, ImageDraw, ImageFont, ImageFilter","from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps"),
-("bag = Image.open(SOURCE).convert(\"RGBA\")","bag = Image.open(SOURCE).convert(\"RGBA\")\\n    # Recolour the source logo used inside the app, not just icon0.png.\\n    alpha = bag.getchannel(\"A\")\\n    bag = ImageOps.colorize(ImageOps.grayscale(bag.convert(\"RGB\")), black=(30, 10, 48), white=(225, 204, 255)).convert(\"RGBA\")\\n    bag.putalpha(alpha)\\n    bag.save(SOURCE, format=\"PNG\", optimize=True)"),
+("bag = Image.open(SOURCE).convert(\"RGBA\")","bag = Image.open(SOURCE).convert(\"RGBA\")\n    # Recolour the source logo used inside the app, not just icon0.png.\n    alpha = bag.getchannel(\"A\")\n    bag = ImageOps.colorize(ImageOps.grayscale(bag.convert(\"RGB\")), black=(30, 10, 48), white=(225, 204, 255)).convert(\"RGBA\")\n    bag.putalpha(alpha)\n    bag.save(SOURCE, format=\"PNG\", optimize=True)"),
 ("top, bottom = (3, 30, 22), (8, 64, 39)","top, bottom = (9, 4, 18), (42, 15, 72)"),
 ("bag = bag.resize((338, 338), Image.Resampling.LANCZOS)\n    image.alpha_composite(bag, (87, 22))","bag = bag.resize((338, 338), Image.Resampling.LANCZOS)\n    bag_alpha = bag.getchannel(\"A\")\n    bag = ImageOps.colorize(ImageOps.grayscale(bag.convert(\"RGB\")), black=(25, 9, 42), white=(225, 204, 255)).convert(\"RGBA\")\n    bag.putalpha(bag_alpha)\n    image.alpha_composite(bag, (87, 22))")
 ])
