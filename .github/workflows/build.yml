@@ -81,10 +81,11 @@ jobs:
           mkdir -p dist
           cp build/PKG-Store-test.pkg dist/PKG-Store-PS4.pkg
           (cd dist && sha256sum *.pkg | tee SHA256SUMS.txt)
-      - uses: actions/upload-artifact@v4
+      - name: Upload single PKG artifact
+        uses: actions/upload-artifact@v4
         with:
           name: PKG-Store-PS4
-          path: upstream/dist/
+          path: upstream/dist/PKG-Store-PS4.pkg
           if-no-files-found: error
       - name: Publish approved GitHub Release
         if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
