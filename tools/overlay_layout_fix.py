@@ -29,8 +29,8 @@ else:
 
 # Anchor to the modal drawing block, not a comment or a specific formatting style.
 shown_at = s.index("const float shown = dialog_.update(dt);")
-open_at = s.index("if (open)", shown_at)
-match = re.search(r"if\\s*\\(s\\.workerStarting\\)\\s*\\{", s[open_at:])
+open_at = s.index("if (open) {", shown_at)
+match = re.search(r"if\s*\(s\.workerStarting\)\s*\{", s[open_at:])
 if not match:
     raise SystemExit("could not locate worker modal branch inside the open-dialog block")
 start = open_at + match.start()
