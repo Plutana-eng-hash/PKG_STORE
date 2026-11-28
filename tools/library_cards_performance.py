@@ -85,14 +85,10 @@ edit("src/ui/StoreState.h",[
         }
         if (libraryDeleteConfirm) {
             if (a == BACK) libraryDeleteConfirm=false;''','performance menu actions'),
-('''        if (tab == TAB_LIBRARY) {
-            if(a==BACK){tab=TAB_ALL;return;}
-            if(a==UP) librarySelected=std::max(0,librarySelected-1);
+('''            if(a==UP) librarySelected=std::max(0,librarySelected-1);
             if(a==DOWN) librarySelected=std::min(std::max(0,int(libraryApps.size())-1),librarySelected+1);
             if(a==MANAGE) libraryRefreshRequest=true;''',
- '''        if (tab == TAB_LIBRARY) {
-            if(a==BACK){tab=TAB_ALL;return;}
-            if(a==UP) librarySelected=std::max(0,librarySelected-4);
+ '''            if(a==UP) librarySelected=std::max(0,librarySelected-4);
             if(a==DOWN) librarySelected=std::min(std::max(0,int(libraryApps.size())-1),librarySelected+4);
             if(a==LEFT) librarySelected=std::max(0,librarySelected-1);
             if(a==RIGHT) librarySelected=std::min(std::max(0,int(libraryApps.size())-1),librarySelected+1);
