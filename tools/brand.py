@@ -327,7 +327,7 @@ edit("src/ui/StoreState.h", [
             if(kp>=b.size()||vp>b.size()||len>b.size()-vp) continue;
             const size_t ke=b.find('\\0',kp); if(ke==std::string::npos||ke-kp>128||b.compare(kp,ke-kp,key)!=0) continue;
             size_t z=0; while(z<len&&b[vp+z]!='\\0') ++z;
-            if(z>512) return {}; return b.substr(vp,z);
+            if(z>512) return {};\n            return b.substr(vp,z);
         }
         return {};
     }
@@ -504,10 +504,10 @@ bool exportLibraryPackage(const StoreState& ui,const StoreState::LibraryApp& app
         if(n<0){if(errno==EINTR)continue;ok=false;break;}
         ssize_t offset=0;
         while(offset<n){ssize_t wrote=write(out,buffer+offset,static_cast<size_t>(n-offset));
-            if(wrote<0&&errno==EINTR)continue;if(wrote<=0){ok=false;break;}offset+=wrote;}
+            if(wrote<0&&errno==EINTR)continue;\n            if(wrote<=0){ok=false;break;}\n            offset+=wrote;}
         if(!ok)break;
     }
-    if(fsync(out)!=0)ok=false;int saved=errno;close(in);close(out);
+    if(fsync(out)!=0)ok=false;\n    int saved=errno;\n    close(in);close(out);
     if(!ok){unlink(destination.c_str());error="PKG export failed (errno "+std::to_string(saved)+").";return false;}
     error="Exported "+app.titleId+".pkg to "+destination;return true;
 }
