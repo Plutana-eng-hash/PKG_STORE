@@ -51,6 +51,7 @@ jobs:
           python3 tools/overlay_layout_fix.py upstream
           python3 tools/profile_header.py upstream
           python3 tools/update_progress.py upstream
+          python3 tools/update_download_stage.py upstream
       - name: Install build dependencies
         run: |
           sudo apt-get update
