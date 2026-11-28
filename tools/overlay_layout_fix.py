@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Make PKG-Store modal overlays mutually exclusive and keep notices out of dialogs."""
 from pathlib import Path
+import re
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
@@ -17,9 +18,14 @@ new_open = """    const unsigned open = (s.workerStarting ? 1024u : s.confirmWor
                           (s.sourceFilterPicker ? 32u : 0u) | (s.sortPicker ? 64u : 0u) | (s.debridPicker ? 128u : 0u) |
                           (s.trailerOpen ? 2048u : 0u) | (s.screenshotOpen ? 4096u : 0u) |
                           (s.versionPicker ? 8192u : 0u) | (s.libraryDeleteConfirm ? 16384u : 0u);"""
-if old_open not in s:
-    raise SystemExit("modal bitmask anchor not found")
-s = s.replace(old_open, new_open, 1)
+if old_open in s:
+    s = s.replace(old_open, new_open, 1)
+else:
+    # Earlier build patches may reflow or extend this expression. Replace the
+    # complete initializer rather than depending on exact whitespace.
+    s, count = re.subn(r"    const unsigned open = .*?;", lambda _: new_open, s, count=1, flags=re.S)
+    if count != 1:
+        raise SystemExit("could not locate modal bitmask initializer")
 
 start = s.index("        if (s.workerStarting) {", s.index("// Dialogs fade in"))
 end_marker = "        r_.popOpacity();"
