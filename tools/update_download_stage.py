@@ -13,8 +13,10 @@ def patch(rel, old, new, label):
     print("Applied",label)
 
 patch("src/ui/StoreState.h",
-"""    bool updateDownloading = false;""",
-"""    bool updateDownloading = false, updatePkgReady = false, updateInstallRequest = false;""",
+"""    bool updateDownloading = false, updateInstalling = false;
+    int updateInstallPercent = 0;""",
+"""    bool updateDownloading = false, updateInstalling = false, updatePkgReady = false, updateInstallRequest = false;
+    int updateInstallPercent = 0;""",
 "update package ready state")
 
 patch("src/ui/StoreState.h",
