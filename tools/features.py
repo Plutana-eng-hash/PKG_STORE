@@ -197,7 +197,7 @@ insert=needle+"""
                 ui.updateStatus = "No published release yet. Test builds are not update releases.";
                 ui.updateAvailable = false;
             } else if (ui.updateAssetURL.empty()) {
-                ui.updateStatus = "Release found, but its PKG-Store-PS4.pkg asset is missing.";
+                ui.updateStatus = "Release found, but its PKG-Store-PS4.zip asset is missing.";
                 ui.updateAvailable = false;
             } else if (ui.updateAvailable) {
                 ui.updateStatus = "Update available: " + ui.updateVersion + ". Review the release before installing.";
