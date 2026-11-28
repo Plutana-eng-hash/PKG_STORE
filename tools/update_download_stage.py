@@ -43,7 +43,7 @@ newStatus=oldStatus+'''
         }'''
 if oldStatus not in view: raise SystemExit("Missing update popup status")
 view=view.replace(oldStatus,newStatus,1)
-p.write_text(view,encoding="utf-8",newline="\\n")
+p.write_text(view,encoding="utf-8",newline="\n")
 print("Applied same-popup Download → Install action")
 
 print("The update popup now changes its Cross action from Download update to Install update after checksum verification.")
