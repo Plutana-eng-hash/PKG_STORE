@@ -150,12 +150,12 @@ block = r"""
                     ui.updatePkgReady = false;
                     ui.updateInstalling = false;
                     ui.updateInstallPercent = 100;
-                    ui.updateStatus = "Update installed successfully. Reopen PKG-Store."
+                    ui.updateStatus = "Update installed successfully. Reopen PKG-Store.";
                     updateInstallQueued_ = false;
                     updatePkgPath_.clear();
                 } else if (task.state == InstallState::Error || task.state == InstallState::Unavailable) {
                     ui.updateInstalling = false;
-                    ui.updateStatus = "Update installation failed: " + task.note + ". The verified PKG was kept so you can retry."
+                    ui.updateStatus = "Update installation failed: " + task.note + ". The verified PKG was kept so you can retry.";
                     updateInstallQueued_ = false;
                 } else {
                     ui.updateInstalling = true;
