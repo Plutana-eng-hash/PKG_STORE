@@ -11,7 +11,7 @@ def edit(rel,fn,label):
 
 def state(s):
  old='std::string updateVersion, updateAssetURL, updateChecksumURL, updateReleaseURL, updateStatus = "Not checked yet";'
- new=old+'\n    bool updateDownloading = false;\n    uint64_t updateDownloadBytes = 0, updateDownloadTotal = 0;'
+ new=old+'\n    bool updateDownloading = false, updateInstalling = false;\n    int updateInstallPercent = 0;\n    uint64_t updateDownloadBytes = 0, updateDownloadTotal = 0;'
  if old not in s: raise SystemExit("Missing update state fields")
  return s.replace(old,new,1)
 
@@ -174,18 +174,28 @@ def app(s):
 def view(s):
  needle='        r_.textLines(s.updateStatus, x, frame.y + 370, kFontBody, kText, width, 3);'
  insert=needle+'''
-        if (s.updateDownloading) {
-            const float ratio = s.updateDownloadTotal
-                ? std::min(1.0f, static_cast<float>(s.updateDownloadBytes) / static_cast<float>(s.updateDownloadTotal))
-                : 0.0f;
+        if (s.updateDownloading || s.updateInstalling) {
+            // One shared track is used for both phases so the bar never jumps
+            // or disappears between the download and PS4 installation stages.
+            const float ratio = s.updateInstalling
+                ? std::min(1.0f, std::max(0.0f, static_cast<float>(s.updateInstallPercent) / 100.0f))
+                : (s.updateDownloadTotal
+                    ? std::min(1.0f, static_cast<float>(s.updateDownloadBytes) / static_cast<float>(s.updateDownloadTotal))
+                    : 0.0f);
             const Rect track(x, frame.y + 610.0f, width, 22.0f);
             r_.roundedRect(track, 11.0f, Color::hex(0x252b45));
             if (ratio > 0.0f) r_.roundedRect(Rect(track.x, track.y, track.w * ratio, track.h), 11.0f, kAccentBright);
-            const auto mb = [](uint64_t n) { return std::to_string(n / (1024 * 1024)) + " MB"; };
-            const std::string pct = s.updateDownloadTotal ? std::to_string(static_cast<int>(ratio * 100.0f)) + "%" : "Connecting…";
-            r_.text(pct + "   " + mb(s.updateDownloadBytes) + " / " +
-                    (s.updateDownloadTotal ? mb(s.updateDownloadTotal) : std::string("calculating size")),
-                    x, frame.y + 655.0f, kFontSmall, kText);
+            const std::string pct = s.updateInstalling
+                ? std::to_string(static_cast<int>(ratio * 100.0f)) + "%"
+                : (s.updateDownloadTotal ? std::to_string(static_cast<int>(ratio * 100.0f)) + "%" : "Connecting…");
+            if (s.updateInstalling) {
+                r_.text("INSTALLING UPDATE   " + pct, x, frame.y + 655.0f, kFontSmall, kText);
+            } else {
+                const auto mb = [](uint64_t n) { return std::to_string(n / (1024 * 1024)) + " MB"; };
+                r_.text("DOWNLOADING UPDATE   " + pct + "   " + mb(s.updateDownloadBytes) + " / " +
+                        (s.updateDownloadTotal ? mb(s.updateDownloadTotal) : std::string("calculating size")),
+                        x, frame.y + 655.0f, kFontSmall, kText);
+            }
         }'''
  if needle not in s: raise SystemExit("Missing update status render anchor")
  return s.replace(needle,insert,1)
