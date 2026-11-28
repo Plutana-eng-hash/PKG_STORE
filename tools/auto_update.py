@@ -65,7 +65,7 @@ block = r"""
                     const std::string filename = "PKG-Store-PS4.pkg";
                     const size_t nameAt = sums.find(filename);
                     if (nameAt != std::string::npos) {
-                        size_t line = sums.rfind('\\n', nameAt);
+                        size_t line = sums.rfind('\n', nameAt);
                         line = line == std::string::npos ? 0 : line + 1;
                         size_t end = sums.find_first_of(" 	", line);
                         if (end != std::string::npos && end - line == 64) expected = sums.substr(line, 64);
