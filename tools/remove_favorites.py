@@ -44,7 +44,7 @@ def remove_cpp_block(source, marker, label):
         elif ch == "/" and nxt == "*":
             block_comment = True
             i += 1
-        elif ch in ("\\\"", "'"):
+        elif ch in ('"', "'"):
             quote = ch
         elif ch == "{":
             depth += 1
@@ -57,7 +57,6 @@ def remove_cpp_block(source, marker, label):
         i += 1
     raise SystemExit("Unclosed block for " + label)
 
-# State: remove the tab, persisted set, load path, filter, helper and toggle.
 state = read("src/ui/StoreState.h")
 state, n = re.subn(
     r"enum Tab \{\s*TAB_ALL\s*=\s*0,\s*TAB_FAVORITES\s*=\s*1,\s*TAB_RECENT\s*=\s*2,\s*TAB_DOWNLOADS\s*=\s*3,\s*TAB_LIBRARY\s*=\s*4\s*\};",
@@ -74,14 +73,10 @@ state = remove_cpp_block(state, "        if (tab == TAB_FAVORITES)", "Favorites-
 state = remove_cpp_block(state, "    bool favoriteGroup(", "favorite group helper")
 state = remove_cpp_block(state, "    // A game is a favorite as a whole", "favorite toggle and persistence")
 state = remove_cpp_block(state, "        if (a == FAVORITE && !keyboard)", "catalogue Favorite button action")
-# Square remains available for non-Favorites contextual actions (download cancel,
-# source-list display mode, and PKG export); rename its internal action identifier.
 state = state.replace("FAVORITE", "SQUARE_ACTION")
-# The shared tab handler now has four destinations, not five.
 state = state.replace("constexpr int tabCount = 5;", "constexpr int tabCount = 4;")
 write("src/ui/StoreState.h", state)
 
-# Remove every Favorites presentation element and restore the four-tab layout.
 view = read("src/ui/StoreView.cpp")
 view = view.replace(
     'const char* const kTabs[] = { "Discover", "Saved", "New releases", "Downloads", "Library" };',
@@ -115,21 +110,21 @@ view = view.replace(
     """        r_.textCentered(tr("Press TRIANGLE to change your search, or CIRCLE to reset."),
                         kScreenW * 0.5f, 612, kFontBody, kMuted);""")
 view = view.replace("TAB_FAVORITES", "TAB_RECENT")
-# Some branding snapshots use a one-line Square hint for the catalogue.
-view = re.sub(r"^.*Key::Square.*tr\\(\\"Favorite\\"\\).*\\n", "", view, flags=re.M)
+view = re.sub(r'^.*Key::Square.*tr\("Favorite"\).*\n', '', view, flags=re.M)
 write("src/ui/StoreView.cpp", view)
 
-# The application binding keeps the Square button for contextual non-Favorites actions.
 app = read("src/app/Application.cpp")
 app = app.replace("FAVORITE", "SQUARE_ACTION")
 app = app.replace('    unlink((ui.profileData + "/favorites.txt").c_str());\n', "")
 write("src/app/Application.cpp", app)
 
-# Fail closed if a Favorites tab, model, badge, prompt, or action survived.
 for rel in ("src/ui/StoreState.h", "src/ui/StoreView.cpp", "src/app/Application.cpp"):
     text = read(rel)
-    if re.search(r"FAVORITES|TAB_FAVORITES|favoriteGroup|favorites\\.txt|favorite\\(\\)|tr\\(\\"Favorite|Remove favorite|SAVED\\",", text, re.I):
+    if re.search(r"favorite|TAB_FAVORITES|favorites\.txt", text, re.I):
         raise SystemExit("Favorites reference remains in " + rel)
+view = read("src/ui/StoreView.cpp")
+if '"Saved"' in view or '"SAVED"' in view:
+    raise SystemExit("The old Saved/Favorites tab label remains")
 if "constexpr int tabCount = 4;" not in read("src/ui/StoreState.h"):
     raise SystemExit("Four-tab navigation validation failed")
 print("Favorites removed from UI, state, persistence, and actions; four tabs remain.")
