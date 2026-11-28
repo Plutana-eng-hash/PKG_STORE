@@ -17,6 +17,13 @@ rep("src/ui/StoreState.h",
 """    bool updateScreen = false, updateCheckRequest = false, updateChecked = false, updateAvailable = false;""",
 """    bool updateScreen = false, updateCheckRequest = false, updateDownloadRequest = false, updateChecked = false, updateAvailable = false;""", "update download request state")
 
+rep("src/ui/StoreState.h",
+"""            if (a == CONFIRM) updateCheckRequest = true;""",
+"""            if (a == CONFIRM) {
+                if (updateAvailable) updateDownloadRequest = true;
+                else updateCheckRequest = true;
+            }""", "update screen install action")
+
 rep("src/app/Application.h",
 """    uint64_t installVersion_ = 0;""",
 """    uint64_t installVersion_ = 0;
