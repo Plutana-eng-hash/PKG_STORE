@@ -57,8 +57,6 @@ edit("src/ui/StoreView.cpp",[
     r_.textFit(s.profileName, profileX + 62.0f, ui::baseline(r_, centerY, kFontLabel), kFontLabel, kText, 210.0f);
     r_.text("PS4 USER " + std::to_string(s.profileId), profileX + 62.0f,
             ui::baseline(r_, centerY + 22.0f, kFontSmall), kFontSmall, kMuted);""","show active PS4 profile"),
-("    r_.textRight(\"PKG-Store v01.01\", frame.right() - 56.0f, ui::baseline(r_, frame.bottom() - 59.0f, kFontSmall),",
- "    r_.textRight(\"PKG-Store v0.2.0\", frame.right() - 56.0f, ui::baseline(r_, frame.bottom() - 59.0f, kFontSmall),","brand/version label")
 ])
 
 # Ensure automatic installs only use valid PS4 packages belonging to the exact
