@@ -33,7 +33,8 @@ patch("src/ui/StoreState.h",
 
 p=root/"src/ui/StoreView.cpp"
 view=p.read_text(encoding="utf-8")
-oldHint='{{Key::Cross}, tr(s.updateInstalling ? "Installing update…" : s.updatePkgReady ? "Install update" : s.updateAvailable ? "Download update" : "Check for update")}'
+oldHint='{{Key::Cross}, tr(s.updateAvailable ? "Install update" : "Check for update")}'
+newHint='{{Key::Cross}, tr(s.updateInstalling ? "Installing update…" : s.updatePkgReady ? "Install update" : s.updateAvailable ? "Download update" : "Check for update")}'
 newHint='{{Key::Cross}, tr(s.updatePkgReady ? "Install update" : s.updateAvailable ? "Download update" : "Check for update")}'
 if oldHint not in view: raise SystemExit("Missing update popup action hint")
 view=view.replace(oldHint,newHint,1)
