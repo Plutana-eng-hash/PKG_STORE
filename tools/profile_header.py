@@ -51,6 +51,7 @@ rep("src/ui/StoreState.h",
 
 # Populate the current logged-in user's real name and user color through UserService.
 # The avatar badge uses the user's initials and PS4 profile color; no fake remote avatar is shown.
+rep("src/app/Application.cpp", "#include <cerrno>", "#include <cerrno>\n#include <cctype>", "character case conversion include")
 rep("src/app/Application.cpp",
     "    ui_ = std::make_unique<StoreState>(kAssets, data_);",
     """    ui_ = std::make_unique<StoreState>(kAssets, data_);
