@@ -41,6 +41,7 @@ jobs:
           python3 tools/brand.py upstream
           python3 tools/fix_library_scan.py upstream
           python3 tools/features.py upstream
+          python3 tools/auto_update.py upstream
           python3 tools/profile_game.py upstream
           python3 tools/library_cards_performance.py upstream
           python3 tools/install_batch_library_art.py upstream
