@@ -6,9 +6,20 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publish this successful build as a GitHub Release (only when explicitly approved)"
+        required: true
+        type: boolean
+        default: false
+      release_tag:
+        description: "Release tag, for example v1.0.0 (used only when publishing)"
+        required: false
+        type: string
+        default: ""
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   OPENORBIS_VERSION: v0.5.4
@@ -74,3 +85,25 @@ jobs:
           name: PKG-Store-PS4
           path: upstream/dist/
           if-no-files-found: error
+      - name: Publish approved GitHub Release
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if [ -z "$RELEASE_TAG" ]; then
+            echo "::error::A release tag such as v1.0.0 is required when publishing."
+            exit 1
+          fi
+          if ! [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
+            echo "::error::Invalid release tag. Use vMAJOR.MINOR.PATCH."
+            exit 1
+          fi
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" upstream/dist/PKG-Store-PS4.pkg upstream/dist/SHA256SUMS.txt --clobber
+          else
+            gh release create "$RELEASE_TAG" upstream/dist/PKG-Store-PS4.pkg upstream/dist/SHA256SUMS.txt \
+              --title "PKG-Store $RELEASE_TAG" \
+              --notes "Approved PKG-Store PS4 release. Installable package: PKG-Store-PS4.pkg. Verify with SHA256SUMS.txt."
+          fi
