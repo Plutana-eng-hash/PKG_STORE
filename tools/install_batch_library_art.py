@@ -91,8 +91,7 @@ patch("src/ui/StoreView.cpp",
 # matching title ID exists, and falls back to the installed app icon otherwise.
 patch("src/ui/StoreView.cpp",
 """        const Rect art(card.x+12,card.y+12,card.w-24,178);
-        const std::string cacheKey=app.kind=="PKG" ? (app.pkgPath.empty()?app.titleId:app.pkgPath) :
-            (app.titleId.empty()?app.appPath:app.titleId);""",
+        const std::string cacheKey=app.titleId.empty()?app.pkgPath:app.titleId;""",
 """        const Rect art(card.x+12,card.y+12,card.w-24,178);
         const Cover* catalogueCover=nullptr;
         if(!app.titleId.empty()) {
