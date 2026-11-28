@@ -97,6 +97,15 @@ jobs:
           test -s "$RUNNER_TEMP/pkgtool/PkgTool.Core.dll"
           echo "PKGTOOL_DLL=$RUNNER_TEMP/pkgtool/PkgTool.Core.dll" >> "$GITHUB_ENV"
           dotnet --info
+      - name: Point upstream build at the stream-based package tool
+        run: |
+          cat > upstream/tools/ci/pkgtool.sh <<'SH'
+          #!/bin/sh
+          set -eu
+          : "${PKGTOOL_DLL:?PKGTOOL_DLL must point to the stream-based PkgTool.Core DLL}"
+          exec dotnet "$PKGTOOL_DLL" "$@"
+          SH
+          chmod +x upstream/tools/ci/pkgtool.sh
       - name: Regenerate purple icons from the original artwork
         working-directory: upstream
         run: python3 tools/build_icons.py
