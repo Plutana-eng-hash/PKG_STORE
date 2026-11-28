@@ -187,7 +187,14 @@ rep("src/app/Application.cpp",
             } else {
                 std::stable_sort(ui.packages.begin(), ui.packages.end(),
                     [](const InstallPackage& a, const InstallPackage& b) {
-                        if (a.patch != b.patch) return !a.patch;
+                        const auto priority = [](const InstallPackage& package) {
+                            if (package.contentType == 0x1a) return 0; // base application
+                            if (package.patch) return 1;               // game update
+                            if (package.contentType == 0x1c) return 2; // add-on content
+                            return 3;
+                        };
+                        const int left = priority(a), right = priority(b);
+                        if (left != right) return left < right;
                         return a.name < b.name;
                     });
                 for (const auto& package : ui.packages) installer_->submit(package.path);
