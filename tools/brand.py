@@ -99,7 +99,7 @@ edit("tests/test_sources_server.cpp", [
 # Grid navigation is now preference-driven; assert the selected runtime page size.
 edit("tests/test_catalog.cpp", [
     ('offline.action(PAGE_NEXT);\n        assert(offline.selected == StoreState::kGridPage);',
-     'if (offline.visible.size() > static_cast<size_t>(offline.gridPage())) { offline.action(PAGE_NEXT); assert(offline.selected == offline.gridPage()); } else { offline.action(PAGE_NEXT); assert(offline.selected == 0); }'),
+     'if (offline.visible.size() > static_cast<size_t>(offline.gridPage())) { offline.action(PAGE_NEXT); std::cerr << "GRIDDBG selected=" << offline.selected << " page=" << offline.gridPage() << " visible=" << offline.visible.size() << " tab=" << offline.tab << "\\n"; assert(offline.selected == offline.gridPage()); } else { offline.action(PAGE_NEXT); assert(offline.selected == 0); }'),
     ('ui.action(PAGE_NEXT);assert(ui.selected==StoreState::kGridPage);ui.action(PAGE_PREV);assert(ui.selected==0);',
      'if(ui.visible.size()>static_cast<size_t>(ui.gridPage())){ui.action(PAGE_NEXT);assert(ui.selected==ui.gridPage());ui.action(PAGE_PREV);assert(ui.selected==0);}else{ui.action(PAGE_NEXT);assert(ui.selected==0);}')
 ])
