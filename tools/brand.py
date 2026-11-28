@@ -18,12 +18,12 @@ edit("src/ui/Theme.h",[
 ("0x31b878","0x9b5cff"),("0x5ef0a8","0xc49aff"),("0x0a1a14","0x170d25"),
 ("Color(0.16f, 0.72f, 0.42f)","Color(0.48f, 0.20f, 0.88f)"),
 ("Color(0.035f, 0.085f, 0.066f, 0.96f)","Color(0.055f, 0.025f, 0.095f, 0.97f)"),
-("constexpr int kGridColumns = 8;","constexpr int kGridColumns = 6;"),
-("constexpr float kCardW = 195.0f;","constexpr float kCardW = 248.0f;"),
-("constexpr float kCardH = 195.0f;","constexpr float kCardH = 224.0f;"),
-("constexpr float kCardGapX = 24.0f;","constexpr float kCardGapX = 36.0f;"),
-("constexpr float kCardPitchY = 219.0f;","constexpr float kCardPitchY = 254.0f;"),
-("constexpr float kGridTop = 346.0f;","constexpr float kGridTop = 330.0f;")])
+("constexpr int kGridColumns = 8;","constexpr int kGridColumns = 6;"),\n("constexpr int kGridRows = 3;","constexpr int kGridRows = 2;"),
+("constexpr float kCardW = 195.0f;","constexpr float kCardW = 252.0f;"),
+("constexpr float kCardH = 195.0f;","constexpr float kCardH = 246.0f;"),
+("constexpr float kCardGapX = 24.0f;","constexpr float kCardGapX = 24.0f;"),
+("constexpr float kCardPitchY = 219.0f;","constexpr float kCardPitchY = 278.0f;"),
+("constexpr float kGridTop = 346.0f;","constexpr float kGridTop = 370.0f;")])
 edit("src/torrent.c", [
 ("#define PIPE 8", "#define PIPE 12"),
 ("#define MAX_CAND 2000", "#define MAX_CAND 6000"),
@@ -53,10 +53,12 @@ edit("src/torrent.c", [
 ("if(now-last_report>=500){last_report=now;unsigned peers=0,choking=0;for(int k=0;k<MAX_CONN;k++)if(conns[k].state==PS_ACTIVE){peers++;if(conns[k].peer_choking)choking++;}\n            char ph[200];\n            if(g_last_block&&now-g_last_block<10000)snprintf(ph,sizeof ph,\"Downloading\");\n            else if(!known){unsigned ok=0,bad=0;char ds[120];pthread_mutex_lock(&st_lock);for(size_t i=0;i<ntrk;i++){if(trk[i].last_success)ok++;else if(trk[i].fails)bad++;}snprintf(ds,sizeof ds,\"%s\",dht_status);pthread_mutex_unlock(&st_lock);\n                snprintf(ph,sizeof ph,\"Finding peers (trackers: %u ok, %u failing; %s)\",ok,bad,ds);}\n            else if(!peers)snprintf(ph,sizeof ph,\"Connecting to peers: 0 connected, %u known\",(unsigned)known);\n            else snprintf(ph,sizeof ph,\"Waiting for peers to send data: %u connected, %u choking us\",peers,choking);\n            report_now(ph,peers);}",
 "if(now-last_report>=500){last_report=now;unsigned peers=0,choking=0,connecting=0;for(int k=0;k<MAX_CONN;k++){if(conns[k].state==PS_ACTIVE){peers++;if(conns[k].peer_choking)choking++;}else if(conns[k].state)connecting++;}\n            unsigned failed=stats.refused+stats.timeout+stats.unreach+stats.other+stats.hs_fail+stats.choked_out+stats.idle_out+stats.banned;\n            char ph[200];\n            if(now-start<10000)snprintf(ph,sizeof ph,\"Searching peers: %u connected, %u connecting, %u failed; download starts in %u s\",peers,connecting,failed,(unsigned)((10000-(now-start)+999)/1000));\n            else if(g_last_block&&now-g_last_block<10000)snprintf(ph,sizeof ph,\"Downloading: %u connected, %u failed\",peers,failed);\n            else if(!known){unsigned ok=0,bad=0;char ds[120];pthread_mutex_lock(&st_lock);for(size_t i=0;i<ntrk;i++){if(trk[i].last_success)ok++;else if(trk[i].fails)bad++;}snprintf(ds,sizeof ds,\"%s\",dht_status);pthread_mutex_unlock(&st_lock);\n                snprintf(ph,sizeof ph,\"Finding peers: %u connected, %u connecting, %u failed; trackers %u ok/%u failing; %s\",peers,connecting,failed,ok,bad,ds);}\n            else snprintf(ph,sizeof ph,\"Peers: %u connected, %u connecting, %u failed, %u choking us\",peers,connecting,failed,choking);\n            report_now(ph,peers);}")
 ])
-edit("src/ui/StoreView.cpp",[
+edit("src/service_main.cpp",[
+("    serviceLog(\"Packaged worker started by request from the Downloads menu or service setup\");",
+"    serviceLog(\"Packaged worker started by request from the Downloads menu or service setup\");\\n    // The standalone worker is a separate PS4 title and must explicitly obtain\\n    // the same HEN/GoldHEN permissions as the service daemon before opening\\n    // shared queue files and torrent sockets.\\n    std::string workerPermissionError;\\n    serviceLog(\"worker permission elevation begin\");\\n    bool workerPermitted=portalServicePrivileges(workerPermissionError);\\n    serviceLogReopen();\\n    serviceLog(\"worker permission elevation result=%d uid=%d error=%s\",workerPermitted?1:0,getuid(),workerPermissionError.c_str());\\n    if(!workerPermitted){serviceLog(\"worker stopped: PS4 permission plugin/API did not grant network and shared-storage access\");return 12;}")]);\nedit("src/ui/StoreView.cpp",[
 ("{0} peers","{0} connected"),
-("tr(\"UP TO 2 ACTIVE DOWNLOADS\")","tr(\"LIVE PEER STATUS · UP TO 2 ACTIVE DOWNLOADS\")")])
-edit("src/ui/StoreState.h", [("static constexpr int kGridColumns = 8;", "static constexpr int kGridColumns = 6;"), ("static constexpr int kGridPage = 24;", "static constexpr int kGridPage = 18;")])
+("tr(\"UP TO 2 ACTIVE DOWNLOADS\")","tr(\"LIVE PEER STATUS · UP TO 2 ACTIVE DOWNLOADS\")"),\n("const char* const kTabs[] = { \"All games\", \"Favorites\", \"2024 & newer\", \"Downloads\" };", "const char* const kTabs[] = { \"Discover\", \"Saved\", \"New releases\", \"Downloads\" };"),\n("const char* const kCollections[] = { \"ALL GAMES\", \"FAVORITES\", \"2024 & NEWER\", \"DOWNLOADS\" };", "const char* const kCollections[] = { \"DISCOVER\", \"SAVED\", \"NEW RELEASES\", \"DOWNLOADS\" };")])
+edit("src/ui/StoreState.h", [("static constexpr int kGridColumns = 8;", "static constexpr int kGridColumns = 6;"), ("static constexpr int kGridPage = 24;", "static constexpr int kGridPage = 12;")])
 edit("src/sources_server.cpp",[
 ("NULL_store sources","PKG-Store sources"),("#0b1a14","#080610"),("#e8f5ee","#eee6fa"),
 ("#9fc4b2","#c8bddb"),("#122a20","#170d25"),("#1f4436","#382052"),
@@ -81,7 +83,7 @@ for folder in ("src","assets"):
 
 edit("tools/build_icons.py",[
 ("from PIL import Image, ImageDraw, ImageFont, ImageFilter","from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps"),
-("bag = Image.open(SOURCE).convert(\"RGBA\")","bag = Image.open(SOURCE).convert(\"RGBA\")\n    # Recolour the source logo used inside the app, not just icon0.png.\n    alpha = bag.getchannel(\"A\")\n    bag = ImageOps.colorize(ImageOps.grayscale(bag.convert(\"RGB\")), black=(30, 10, 48), white=(225, 204, 255)).convert(\"RGBA\")\n    bag.putalpha(alpha)\n    bag.save(SOURCE, format=\"PNG\", optimize=True)"),
+("bag = Image.open(SOURCE).convert(\"RGBA\")","bag = Image.open(SOURCE).convert(\"RGBA\")\n    # Recolour the source logo used inside the app, not just icon0.png.\n    alpha = bag.getchannel(\"A\")\n    bag = ImageOps.colorize(ImageOps.grayscale(bag.convert(\"RGB\")), black=(30, 10, 48), white=(225, 204, 255)).convert(\"RGBA\")\n    bag.putalpha(alpha)\n    # New PKG-Store insignia: preserve the bag silhouette, add a fine violet frame and glints.\n    mark = ImageDraw.Draw(bag)\n    w, h = bag.size\n    edge = max(2, min(w, h) // 48)\n    inset = max(4, min(w, h) // 20)\n    mark.rounded_rectangle((inset, inset, w-inset, h-inset), radius=min(w, h)//7, outline=(190, 145, 255, 205), width=edge)\n    sx, sy = int(w * 0.79), int(h * 0.23)\n    r = max(3, min(w, h) // 22)\n    mark.polygon([(sx, sy-r*2), (sx+r//2, sy-r//2), (sx+r*2, sy), (sx+r//2, sy+r//2), (sx, sy+r*2), (sx-r//2, sy+r//2), (sx-r*2, sy), (sx-r//2, sy-r//2)], fill=(230, 211, 255, 235))\n    sx2, sy2 = int(w * 0.20), int(h * 0.76)\n    mark.ellipse((sx2-r//2, sy2-r//2, sx2+r//2, sy2+r//2), fill=(174, 120, 255, 230))\n    bag.save(SOURCE, format=\"PNG\", optimize=True)"),
 ("top, bottom = (3, 30, 22), (8, 64, 39)","top, bottom = (9, 4, 18), (42, 15, 72)"),
 ("bag = bag.resize((338, 338), Image.Resampling.LANCZOS)\n    image.alpha_composite(bag, (87, 22))","bag = bag.resize((338, 338), Image.Resampling.LANCZOS)\n    bag_alpha = bag.getchannel(\"A\")\n    bag = ImageOps.colorize(ImageOps.grayscale(bag.convert(\"RGB\")), black=(25, 9, 42), white=(225, 204, 255)).convert(\"RGBA\")\n    bag.putalpha(bag_alpha)\n    image.alpha_composite(bag, (87, 22))")
 ])
