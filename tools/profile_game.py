@@ -46,7 +46,7 @@ edit("src/app/Application.cpp",[
 ])
 
 edit("src/ui/StoreView.cpp",[
-("""    r_.text("NULL_store", kSafeX + 62.0f, ui::baseline(r_, centerY, 30), 30, kText);""",
+("""    r_.text("PKG-Store", kSafeX + 62.0f, ui::baseline(r_, centerY, 30), 30, kText);""",
 """    r_.text("PKG-Store", kSafeX + 62.0f, ui::baseline(r_, centerY, 30), 30, kText);
     const float profileX = 1600.0f;
     const Rect avatar(profileX, centerY - 24.0f, 48.0f, 48.0f);
@@ -57,7 +57,7 @@ edit("src/ui/StoreView.cpp",[
     r_.textFit(s.profileName, profileX + 62.0f, ui::baseline(r_, centerY, kFontLabel), kFontLabel, kText, 210.0f);
     r_.text("PS4 USER " + std::to_string(s.profileId), profileX + 62.0f,
             ui::baseline(r_, centerY + 22.0f, kFontSmall), kFontSmall, kMuted);""","show active PS4 profile"),
-("    r_.textRight(\"NULL_store v01.01\", frame.right() - 56.0f, ui::baseline(r_, frame.bottom() - 59.0f, kFontSmall),",
+("    r_.textRight(\"PKG-Store v01.01\", frame.right() - 56.0f, ui::baseline(r_, frame.bottom() - 59.0f, kFontSmall),",
  "    r_.textRight(\"PKG-Store v0.2.0\", frame.right() - 56.0f, ui::baseline(r_, frame.bottom() - 59.0f, kFontSmall),","brand/version label")
 ])
 
