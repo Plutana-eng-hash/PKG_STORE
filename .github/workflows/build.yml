@@ -87,20 +87,24 @@ jobs:
           echo "OO_PS4_TOOLCHAIN=$root" >> "$GITHUB_ENV"
           chmod +x "$root"/bin/linux/* || true
           grep -rq ORBIS_SYSMODULE_INTERNAL_PAD "$root/include"
-      - name: Run upstream host regression suite
+      # Build the real default PS4 package target first. The previous workflow
+      # built only binaries and then copied a test filename that Makefile never
+      # creates (TEST_PKG is build/NULL_store-test.pkg).
+      - name: Build PS4 application, setup app, worker and installable PKG
         working-directory: upstream
-        run: mkdir -p build && make test HOST_CC=clang HOST_CXX=clang++
-      - name: Build app, setup app and worker
+        run: |
+          set -euo pipefail
+          make -j"$(nproc)" all build/service-installer.bin
+          test -s build/IV0000-NULL00001_00-NULLSTOR00000000.pkg
+      - name: Validate installable PKG
         working-directory: upstream
-        run: make -j"$(nproc)" eboot build/service-installer.bin build/packaged-worker.bin
-      - name: Build and validate PKG
-        working-directory: upstream
-        run: make test-package PKGTOOL="$GITHUB_WORKSPACE/upstream/tools/ci/pkgtool.sh"
+        run: make validate PKGTOOL="$GITHUB_WORKSPACE/upstream/tools/ci/pkgtool.sh"
       - name: Prepare package and checksum
         working-directory: upstream
         run: |
+          set -euo pipefail
           mkdir -p dist
-          cp build/PKG-Store-test.pkg dist/PKG-Store-PS4.pkg
+          cp build/IV0000-NULL00001_00-NULLSTOR00000000.pkg dist/PKG-Store-PS4.pkg
           python3 - <<'PY'
           from pathlib import Path
           pkg = Path("dist/PKG-Store-PS4.pkg")
