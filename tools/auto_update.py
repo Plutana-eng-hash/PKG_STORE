@@ -14,7 +14,7 @@ def rep(rel, old, new, label):
     print("Applied", label)
 
 rep("src/ui/StoreState.h",
-"""    bool updateScreen = false, updateCheckRequest = true, updateChecked = false, updateAvailable = false;""",
+"""    bool updateScreen = false, updateCheckRequest = false, updateChecked = false, updateAvailable = false;""",
 """    bool updateScreen = false, updateCheckRequest = true, updateDownloadRequest = false, updateChecked = false, updateAvailable = false;""", "update download request state")
 
 rep("src/ui/StoreState.h",
