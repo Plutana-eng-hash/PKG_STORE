@@ -68,6 +68,9 @@ rep("src/app/Application.cpp",
                 initials.push_back(static_cast<char>(std::toupper(static_cast<unsigned char>(ui_->profileName[i]))));
         }
         ui_->profileInitials = initials.empty() ? ui_->profileName.substr(0, 1) : initials;
+        OrbisUserServiceUserColor userColor = ORBIS_USER_SERVICE_USER_COLOR_BLUE;
+        if (localUserId > 0 && sceUserServiceGetUserColor(localUserId, &userColor) == 0)
+            ui_->profileColor = static_cast<int>(userColor);
         OrbisKernelSwVersion sw{};
         sw.Size = sizeof(sw);
         if (sceKernelGetSystemSwVersion(&sw) == 0 && sw.VersionString[0]) {
@@ -77,6 +80,13 @@ rep("src/app/Application.cpp",
         }
     }""",
     "read firmware and prepare active-user badge")
+rep("src/ui/StoreView.cpp",
+    "    r_.roundedRect(avatar, 24.0f, kAccent);",
+    """    const Color avatarColors[] = { Color::hex(0x4e8cff), Color::hex(0xff626f), Color::hex(0x54c98b), Color::hex(0xe477bd) };
+    const Color avatarColor = avatarColors[std::max(0, std::min(3, s.profileColor))];
+    r_.roundedRect(avatar, 24.0f, avatarColor);""",
+    "use PS4 profile color for avatar badge")
+
 # Add firmware beneath the active-user name in the existing PS4 profile header.
 rep("src/ui/StoreView.cpp",
     'r_.text("PS4 USER " + std::to_string(s.profileId), profileX + 62.0f,',
