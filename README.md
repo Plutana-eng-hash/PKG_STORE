@@ -8,7 +8,7 @@ PKG-Store is a GPL-3.0 derivative of NULL_store by lastrowcritic. It preserves t
 GitHub Actions builds on pushes, pull requests and manual dispatch. Open Actions > Build PKG-Store, run the workflow, then download the PKG-Store-PS4 artifact. The workflow checks out a pinned upstream revision, applies tools/brand.py, installs/caches OpenOrbis, builds the PS4 application and packages it. A successful Actions run is required before claiming a package is ready; test on a HEN-enabled console.
 
 ## Torrent performance
-The upstream engine already supports tracker and DHT peer discovery. The derivative retains that engine and the same catalogue/torrent retrieval path. Actual speeds depend on swarm health, seeds, peer reachability, storage and PS4 network conditions; no peer-limit change can guarantee higher speeds.
+The upstream engine already supports tracker and DHT peer discovery. The derivative retains that engine and the same catalogue/torrent retrieval path. It increases peer discovery and request windows, retries peers that keep choking the client sooner, and rotates two optimistic upload slots every 15 seconds (instead of one every 30 seconds) to improve reciprocity. Actual speeds depend on swarm health, seeders, peer reachability, upload availability, storage and PS4 network conditions; no client change can force remote peers to upload or guarantee a target speed. The higher connection/request limits can also increase memory and network use, so test on-console.
 
 ## License
 GPL-3.0 applies to this derivative. The upstream checkout, including its license and notices, is included in every build. PKG-Store is independent and not affiliated with Sony.
