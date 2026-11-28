@@ -209,3 +209,7 @@ insert=needle+"""
 """
 p.write_text(s.replace(needle,insert,1),encoding="utf-8",newline="\n")
 print("Added saved grid layouts and live GitHub release checking.")
+
+# Add streamed, checksum-verified update download and PS4 installer handoff.
+import subprocess
+subprocess.run([sys.executable, str(Path(__file__).with_name("auto_update.py")), str(root)], check=True)
