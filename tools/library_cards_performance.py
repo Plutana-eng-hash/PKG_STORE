@@ -39,7 +39,7 @@ edit("src/ui/StoreState.h",[
 ('struct LibraryApp { std::string titleId, title, version, category, appPath, iconPath, kind, pkgPath; uint64_t size=0; };',
  'struct LibraryApp { std::string titleId, title, version, category, appPath, iconPath, kind, pkgPath; uint64_t size=0; bool fpsBoostPreference=false, vsyncPreference=true, lowLatencyPreference=false; };','per-title performance preferences'),
 ('int librarySelected = 0;',
- 'int librarySelected = 0, libraryPerformanceChoice = 0;\\n    bool libraryPerformanceMenu = false;','performance menu state'),
+ 'int librarySelected = 0, libraryPerformanceChoice = 0;\n    bool libraryPerformanceMenu = false;','performance menu state'),
 ('return workerStarting || confirmWorkerRemoval || removeMenu || workerMenu || settings || sourceFilterPicker || sortPicker || debridPicker || downloadLocationPicker || installPicker || trailerOpen || screenshotOpen || versionPicker || libraryDeleteConfirm ||',
  'return workerStarting || confirmWorkerRemoval || removeMenu || workerMenu || settings || sourceFilterPicker || sortPicker || debridPicker || downloadLocationPicker || installPicker || trailerOpen || screenshotOpen || versionPicker || libraryDeleteConfirm || libraryPerformanceMenu ||','modal state'),
 ('''        std::sort(libraryApps.begin(),libraryApps.end(),[](const LibraryApp&a,const LibraryApp&b){
