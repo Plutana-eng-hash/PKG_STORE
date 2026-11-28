@@ -146,15 +146,20 @@ edit("src/app/Application.h", [
 edit("src/app/Application.cpp", [
 ("    if (installerReady_) installer_->snapshot(installVersion_, ui.packages, ui.installLoading, ui.installError);", 
 "    if (installerReady_) {\n        installer_->snapshot(installVersion_, ui.packages, ui.installLoading, ui.installError);\n        for (const auto& pkg : ui.packages) {\n            const std::string key = std::to_string(pkg.jobId) + \":\" + pkg.path;\n            auto previous = installStates_.find(key);\n            if (pkg.jobId > 0 && pkg.state == InstallState::Complete &&\n                (previous == installStates_.end() || previous->second != InstallState::Complete))\n                ui.addInstallNotification(pkg.name);\n            installStates_[key] = pkg.state;\n        }\n    }"),
-("    if (downloads_->snapshot(downloadVersion_, ui.jobs)) {\n        ui.hideDeletedJobs();\n    }",
-"    if (downloads_->snapshot(downloadVersion_, ui.jobs)) {\n        ui.hideDeletedJobs();\n    }\n    // The normal download workers automatically promote the next queued job as\n    // soon as a slot is free. Auto-install is deliberately serialized separately.\n    if (ui.autoInstall && autoInstallJob_ == 0 && !ui.installPicker && !ui.installLoading && installerReady_) {
+("""    if (downloads_->snapshot(downloadVersion_, ui.jobs)) {
+        ui.hideDeletedJobs();
+    }""",
+"""    if (downloads_->snapshot(downloadVersion_, ui.jobs)) {
+        ui.hideDeletedJobs();
+    }
+    // Keep the explicitly selected base game ahead of optional downloads,
+    // even if an optional torrent happens to finish first.
+    if (ui.autoInstall && autoInstallJob_ == 0 && !ui.installPicker && !ui.installLoading && installerReady_) {
         const DownloadRow* nextAutoJob = nullptr;
         for (const auto& job : ui.jobs) {
             if (job.removed || isDiagnosticTorrent(job.url) || autoInstallSeen_.count(job.id)) continue;
             if (!nextAutoJob || job.id < nextAutoJob->id) nextAutoJob = &job;
         }
-        // Wait for the earliest selected package to finish. This keeps the
-        // explicitly chosen base game ahead of faster optional downloads.
         if (nextAutoJob && nextAutoJob->state == DownloadState::Complete) {
             const auto& job = *nextAutoJob;
             autoInstallSeen_.insert(job.id);
@@ -164,12 +169,35 @@ edit("src/app/Application.cpp", [
             installer_->scan(job.id, dir);
         } else if (nextAutoJob &&
                    (nextAutoJob->state == DownloadState::Failed || nextAutoJob->state == DownloadState::Cancelled)) {
-            // Do not install optional packages if their selected base download failed.
             for (const auto& sibling : ui.jobs)
                 if (sibling.gameId == nextAutoJob->gameId) autoInstallSeen_.insert(sibling.id);
         }
     }
-    if (autoInstallJob_ > 0 && !ui.installLoading && ui.installJob == autoInstallJob_) {\n        std::vector<const InstallPackage*> ready;\n        bool finished = false;\n        for (const auto& pkg : ui.packages) if (pkg.jobId == autoInstallJob_) {\n            if (pkg.state == InstallState::Complete) finished = true;\n            else if (pkg.state == InstallState::Ready) ready.push_back(&pkg);\n        }\n        if (!autoInstallSubmitted_) {\n            if (ready.size() == 1) {\n                installer_->submit(ready.front()->path);\n                autoInstallSubmitted_ = true;\n                ui.notice = \"Download complete. Installing \" + ready.front()->name + \"…\";\n            } else if (ready.size() > 1) {\n                ui.notice = \"Download complete, but contains multiple PKGs. Open Downloads and choose Install manually.\";\n                autoInstallJob_ = 0;\n            } else if (!ui.installError.empty()) {\n                ui.notice = \"Auto-install could not scan this download: \" + ui.installError;\n                autoInstallJob_ = 0;\n            }\n        } else if (finished) {\n            ui.addInstallNotification(ready.empty() ? \"Package\" : ready.front()->name);\n            autoInstallJob_ = 0;\n            autoInstallSubmitted_ = false;\n        }\n    }")
+    if (autoInstallJob_ > 0 && !ui.installLoading && ui.installJob == autoInstallJob_) {
+        std::vector<const InstallPackage*> ready;
+        bool finished = false;
+        for (const auto& pkg : ui.packages) if (pkg.jobId == autoInstallJob_) {
+            if (pkg.state == InstallState::Complete) finished = true;
+            else if (pkg.state == InstallState::Ready) ready.push_back(&pkg);
+        }
+        if (!autoInstallSubmitted_) {
+            if (ready.size() == 1) {
+                installer_->submit(ready.front()->path);
+                autoInstallSubmitted_ = true;
+                ui.notice = "Download complete. Installing " + ready.front()->name + "…";
+            } else if (ready.size() > 1) {
+                ui.notice = "Download complete, but contains multiple PKGs. Open Downloads and choose Install manually.";
+                autoInstallJob_ = 0;
+            } else if (!ui.installError.empty()) {
+                ui.notice = "Auto-install could not scan this download: " + ui.installError;
+                autoInstallJob_ = 0;
+            }
+        } else if (finished) {
+            ui.addInstallNotification(ready.empty() ? "Package" : ready.front()->name);
+            autoInstallJob_ = 0;
+            autoInstallSubmitted_ = false;
+        }
+    }""")
 ]);
 
 
