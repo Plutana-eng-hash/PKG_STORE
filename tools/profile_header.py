@@ -71,11 +71,23 @@ rep("src/app/Application.cpp",
     {
         std::string initials;
         bool atWordStart = true;
-        for (unsigned char ch : ui_->profileName) {
-            if (std::isspace(ch)) { atWordStart = true; continue; }
-            if (atWordStart && initials.size() < 2)
-                initials.push_back(static_cast<char>(std::toupper(ch)));
-            atWordStart = false;
+        for (size_t i = 0; i < ui_->profileName.size();) {
+            const unsigned char lead = static_cast<unsigned char>(ui_->profileName[i]);
+            size_t bytes = lead < 0x80 ? 1 : (lead < 0xE0 ? 2 : (lead < 0xF0 ? 3 : 4));
+            bytes = std::min(bytes, ui_->profileName.size() - i);
+            if (bytes == 1 && std::isspace(lead)) {
+                atWordStart = true;
+            } else {
+                if (atWordStart && initials.size() < 8) {
+                    if (bytes == 1)
+                        initials.push_back(static_cast<char>(std::toupper(lead)));
+                    else
+                        initials.append(ui_->profileName, i, bytes);
+                }
+                atWordStart = false;
+            }
+            i += bytes;
+            if (initials.size() >= 2 && initials.find_first_of("\\x80\\x81\\x82\\x83") == std::string::npos) break;
         }
         ui_->profileInitials = initials.empty() ? "P" : initials;
         char avatarDirectory[160] = {};
@@ -100,9 +112,9 @@ rep("src/ui/StoreView.cpp",
     """    if (!profileAvatarLoaded_ && !s.profileAvatarDirectory.empty()) {
         Image profileImage;
         const std::string candidates[] = {
-            s.profileAvatarDirectory + "/avatar440.png",
             s.profileAvatarDirectory + "/avatar.png",
-            s.profileAvatarDirectory + "/avatar128.png"
+            s.profileAvatarDirectory + "/avatar440.png",
+            s.profileAvatarDirectory + "/picture.png"
         };
         for (const auto& candidate : candidates) {
             if (profileImage.load(candidate, 128)) {
