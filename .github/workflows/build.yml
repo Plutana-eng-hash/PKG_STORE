@@ -125,6 +125,11 @@ jobs:
             upstream/dist/PKG-Store-PS4.pkg
             upstream/dist/SHA256SUMS.txt
           if-no-files-found: error
+      # Keep the verified package artifact even when a separate host regression
+      # test catches an unrelated UI/state regression.
+      - name: Run upstream host regression suite
+        working-directory: upstream
+        run: mkdir -p build && make test HOST_CC=clang HOST_CXX=clang++
       - name: Upload raw PKG to the latest GitHub Release on main builds
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
