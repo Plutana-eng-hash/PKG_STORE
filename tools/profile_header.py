@@ -45,8 +45,8 @@ rep("src/ui/StoreView.cpp",
 
 # PS4 profile data and firmware information.
 rep("src/ui/StoreState.h",
-    "    std::string base, data;",
-    "    std::string base, data;\n    std::string profileName = \"PS4 User\", profileInitials = \"PS\", firmwareVersion = \"Firmware unavailable\";\n    int profileColor = 0;",
+    "    bool refreshing = false;",
+    "    bool refreshing = false;\n    std::string profileName = \"PS4 User\", profileInitials = \"PS\", firmwareVersion = \"Firmware unavailable\";\n    int profileColor = 0;",
     "profile and firmware fields")
 
 # Populate the current logged-in user's real name and user color through UserService.
