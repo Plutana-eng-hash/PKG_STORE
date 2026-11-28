@@ -27,29 +27,26 @@ patch("src/ui/StoreState.h",
             const DownloadRow* job = jobs.empty() ? nullptr : &jobs[std::min(jobSelected, int(jobs.size()) - 1)];""",
 "Downloads install update action")
 
-patch("src/ui/StoreView.cpp",
-"""    r_.text(std::string(tr("TRANSFER QUEUE")) + kDot + tr("UP TO 2 ACTIVE DOWNLOADS"), kSafeX, 262, kFontSmall,
-            kAccentBright);
-
-    const int count = static_cast<int>(s.jobs.size());""",
-"""    r_.text(std::string(tr("TRANSFER QUEUE")) + kDot + tr("UP TO 2 ACTIVE DOWNLOADS"), kSafeX, 262, kFontSmall,
-            kAccentBright);
+p=root/"src/ui/StoreView.cpp"
+view=p.read_text(encoding="utf-8")
+a=view.find("void StoreView::drawDownloads(StoreState& s)")
+b=view.find("\\nvoid StoreView::",a+10)
+if a<0: raise SystemExit("Missing drawDownloads function")
+fn=view[a:b if b>=0 else len(view)]
+needle='    r_.text(tr("Downloads"), kSafeX, 224, 46, kText);'
+if needle not in fn: raise SystemExit("Missing Downloads title")
+fn=fn.replace(needle,needle+"""
     if (s.updatePkgReady) {
         const Rect updateRow(kSafeX, 278.0f, kContentW, 52.0f);
-        ui::surface(r_, updateRow, kRowRadius, s.jobSelected == 0);
+        ui::surface(r_, updateRow, kRowRadius, true);
         r_.textFit("PKG-Store Update  ·  Downloaded and verified", updateRow.x + 24.0f,
                    updateRow.y + 34.0f, kFontLabel, kAccentBright, updateRow.w - 48.0f);
-    }
-
-    const int count = static_cast<int>(s.jobs.size());""",
-"Downloads update file row")
-
-patch("src/ui/StoreView.cpp",
-"""    if (count) {
-        const DownloadRow& job = s.jobs[s.jobSelected];""",
-"""    if (s.updatePkgReady) hints.push_back({ { Key::Triangle }, tr("Install Store Update") });
-    if (count) {
-        const DownloadRow& job = s.jobs[s.jobSelected];""",
-"Downloads install hint")
+    }""",1)
+needle2="    std::vector<Hint> hints;"
+if needle2 not in fn: raise SystemExit("Missing Downloads hints")
+fn=fn.replace(needle2,'    std::vector<Hint> hints;\\n    if (s.updatePkgReady) hints.push_back({ { Key::Triangle }, tr("Install Store Update") });',1)
+view=view[:a]+fn+view[(b if b>=0 else len(view)):]
+p.write_text(view,encoding="utf-8",newline="\\n")
+print("Applied Downloads update file row and install hint")
 
 print("The verified updater PKG is now presented as a separate installable entry on Downloads.")
