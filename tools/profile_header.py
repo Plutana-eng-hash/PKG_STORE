@@ -40,13 +40,13 @@ rep("src/ui/StoreView.cpp",
     "right tab control position")
 rep("src/ui/StoreView.cpp",
     "ui::key(r_, Key::R1, kTabFirstX + 3.0f * kTabPitch + kTabWidth + 22.0f, centerY - kKeySize * 0.5f, kKeySize);",
-    "ui::key(r_, Key::R2, kTabFirstX + 3.0f * kTabPitch + kTabWidth + 22.0f, centerY - kKeySize * 0.5f, kKeySize);",
-    "R2 tab overlay hint")
+    "ui::key(r_, Key::R1, kTabFirstX + 3.0f * kTabPitch + kTabWidth + 22.0f, centerY - kKeySize * 0.5f, kKeySize);",
+    "R1 bumper tab overlay hint")
 
 rep("src/ui/StoreView.cpp",
     "ui::key(r_, Key::L1, kTabFirstX - 64.0f, centerY - kKeySize * 0.5f, kKeySize);",
-    "ui::key(r_, Key::L2, kTabFirstX - 64.0f, centerY - kKeySize * 0.5f, kKeySize);",
-    "L2 tab overlay hint")
+    "ui::key(r_, Key::L1, kTabFirstX - 64.0f, centerY - kKeySize * 0.5f, kKeySize);",
+    "L1 bumper tab overlay hint")
 
 # Bumpers switch tabs; triggers page through the active catalogue (especially Discover).
 rep("src/app/Application.cpp",
