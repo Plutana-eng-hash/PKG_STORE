@@ -57,7 +57,19 @@ edit("src/torrent.c", [
 edit("src/service_main.cpp",[
 ("#include <orbis/SystemService.h>","#include <orbis/SystemService.h>\\n#include <orbis/libkernel.h>"),
 ("#ifdef NULLSTORE_PACKAGED_WORKER\\nint runPackagedWorker(){",
-"#ifdef NULLSTORE_PACKAGED_WORKER\\nstruct WorkerSdkBackup { uint32_t uid,ruid,rgid,groups; uint64_t paid,caps[2]; void *prison,*cdir,*jdir,*rdir; };\\nstatic_assert(sizeof(WorkerSdkBackup)==72,\"GoldHEN backup ABI\");\\nextern \"C\" long workerSystemCall(long,...);\\n__asm__(\".text\\\\n.globl workerSystemCall\\\\nworkerSystemCall:\\nxor %rax,%rax\\nmov %rcx,%r10\\nsyscall\\njc 1f\\nret\\n1: neg %rax\\nret\\n\");\\nstatic bool workerPermissionElevation(std::string&error){\\n    const long sdk=workerSystemCall(500,0,0);\\n    if((uint32_t)sdk==0x100){WorkerSdkBackup backup={};long code=workerSystemCall(500,2,&backup);if(code==0)return true;char message[160];snprintf(message,sizeof message,\"GoldHEN permission request failed (%ld).\",code);error=message;return false;}\\n    const char*paths[]={\"/app0/assets/service/compat-jb.prx\",\"/app0/sce_module/compat-jb.prx\",\"/system/vsh/app/PRTS00001/sce_module/compat-jb.prx\"};int last=-1;\\n    for(const char*path:paths){int module=sceKernelLoadStartModule(path,0,0,0,0,0);if(module<0){last=module;continue;}void*enter=nullptr;if(sceKernelDlsym(module,\"jailbreak_me\",&enter)==0&&enter){int code=((int(*)())enter)();if(code==0)return true;last=code;}}\\n    char message[200];snprintf(message,sizeof message,\"Permission plugin could not grant worker access (0x%08X); SDK probe 0x%08X.\",(unsigned)last,(unsigned)sdk);error=message;return false;\\n}\\nint runPackagedWorker(){"),
+"""#ifdef NULLSTORE_PACKAGED_WORKER
+struct WorkerSdkBackup { uint32_t uid,ruid,rgid,groups; uint64_t paid,caps[2]; void *prison,*cdir,*jdir,*rdir; };
+static_assert(sizeof(WorkerSdkBackup)==72,"GoldHEN backup ABI");
+extern "C" long workerSystemCall(long,...);
+__asm__(".text\\n.globl workerSystemCall\\nworkerSystemCall:\\nxor %rax,%rax\\nmov %rcx,%r10\\nsyscall\\njc 1f\\nret\\n1: neg %rax\\nret\\n");
+static bool workerPermissionElevation(std::string&error){
+    const long sdk=workerSystemCall(500,0,0);
+    if((uint32_t)sdk==0x100){WorkerSdkBackup backup={};long code=workerSystemCall(500,2,&backup);if(code==0)return true;char message[160];snprintf(message,sizeof message,"GoldHEN permission request failed (%ld).",code);error=message;return false;}
+    const char*paths[]={"/app0/assets/service/compat-jb.prx","/app0/sce_module/compat-jb.prx","/system/vsh/app/PRTS00001/sce_module/compat-jb.prx"};int last=-1;
+    for(const char*path:paths){int module=sceKernelLoadStartModule(path,0,0,0,0,0);if(module<0){last=module;continue;}void*enter=nullptr;if(sceKernelDlsym(module,"jailbreak_me",&enter)==0&&enter){int code=((int(*)())enter)();if(code==0)return true;last=code;}}
+    char message[200];snprintf(message,sizeof message,"Permission plugin could not grant worker access (0x%08X); SDK probe 0x%08X.",(unsigned)last,(unsigned)sdk);error=message;return false;
+}
+int runPackagedWorker(){"""),
 ("bool workerPermitted=portalServicePrivileges(workerPermissionError);","bool workerPermitted=workerPermissionElevation(workerPermissionError);")]);
 edit("src/ui/StoreView.cpp",[
 ("{0} peers","{0} connected"),
