@@ -169,7 +169,7 @@ insert=needle+"""
     if (ui.updateCheckRequest) {
         ui.updateCheckRequest = false;
         std::string body;
-        const std::string endpoint = "https://api.github.com/repos/Plutana-eng-hash/PKG_STORE/releases/latest";
+        const std::string endpoint = "https://api.github.com/repos/Plutana-eng-hash/PKG_STORE/releases?per_page=1";
         if (!portalNetworkFetch(endpoint, body, 256 * 1024, "https://github.com/")) {
             ui.updateStatus = "Could not reach GitHub Releases. Check the PS4 network and try again.";
             ui.updateChecked = true;
