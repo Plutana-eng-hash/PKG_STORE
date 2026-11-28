@@ -123,7 +123,7 @@ v=v.replace('r_.textCentered("L3 rescans installed apps and PKG files in interna
 v=v.replace('r_.textCentered(app.titleId.substr(0, 4), iconBox.x + iconBox.w * 0.5f,',
             'r_.textCentered(app.kind == "PKG" ? "PKG" : app.titleId.substr(0, 4), iconBox.x + iconBox.w * 0.5f,')
 v=v.replace('const std::string facts = app.titleId + kDot + "v" + (app.version.empty() ? "unknown" : app.version) +\n                                  kDot + (app.category.empty() ? "Installed app" : app.category);',
-            'const std::string facts = app.kind == "PKG" ? ("PKG FILE" + kDot + app.category) :\n            (app.titleId + kDot + "v" + (app.version.empty() ? "unknown" : app.version) + kDot + app.category);')
+            'const std::string facts = app.kind == "PKG" ?  (std::string("PKG FILE") + kDot + app.category) :\n            (app.titleId + kDot + "v" + (app.version.empty() ? "unknown" : app.version) + kDot + app.category);')
 v=v.replace('const Rect frame = dialog(900, 390, "Uninstall this application?");\n            const auto& app=s.libraryApps[std::min(s.librarySelected,std::max(0,int(s.libraryApps.size())-1))];',
             'const auto& app=s.libraryApps[std::min(s.librarySelected,std::max(0,int(s.libraryApps.size())-1))];\n            const bool isPkg=app.kind=="PKG";\n            const Rect frame = dialog(900, 390, isPkg ? "Delete this PKG file?" : "Uninstall this application?");')
 v=v.replace('"Uses the PS4 application manager. Saved data is not included."',
