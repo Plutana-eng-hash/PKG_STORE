@@ -110,6 +110,17 @@ rep("src/ui/StoreState.h",
                     selected = std::min(count - 1, selected + gridPage());
             }
             return;
+        }
+        // Open the selected game before any tab-specific branch can consume Cross.
+        if (a == CONFIRM && !dialogOpen() && tab != TAB_DOWNLOADS && tab != TAB_LIBRARY &&
+            !detail && current()) {
+            detail = true;
+            variantSelected = 0;
+            versionConfirmed = false;
+            const auto* group = currentGroup();
+            detailFocus = group && group->size() > 1 ? DetailFocus::Version : DetailFocus::Download;
+            if (const auto* game = current()) setGameMedia(game->id, 0, "");
+            return;
         }""","early adaptive page navigation")
 
 
