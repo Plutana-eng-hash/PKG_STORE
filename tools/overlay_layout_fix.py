@@ -27,7 +27,11 @@ else:
     if count != 1:
         raise SystemExit("could not locate modal bitmask initializer")
 
-start = s.index("        if (s.workerStarting) {", s.index("// Dialogs fade in"))
+try:
+    dialog_anchor = s.index("// Dialogs fade in")
+except ValueError:
+    dialog_anchor = s.index("const float shown = dialog_.update(dt);")
+start = s.index("        if (s.workerStarting) {", dialog_anchor)
 end_marker = "        r_.popOpacity();"
 end = s.index(end_marker, start)
 
