@@ -109,6 +109,13 @@ jobs:
           if old_main not in cli:
               raise SystemExit("Could not locate PkgTool.Main for exception diagnostics")
           program.write_text(cli.replace(old_main, new_main, 1), encoding="utf-8")
+          # Wrap the complete finalization path; the PFS hashes themselves now complete.
+          finish_old = "      FinishPkg(s);"
+          finish_new = '      try { FinishPkg(s); } catch (Exception ex) { Console.WriteLine("PKG FINALIZATION FAILURE: " + ex.ToString()); throw; }'
+          if finish_old not in patched:
+              raise SystemExit("Could not locate stream FinishPkg call")
+          patched = patched.replace(finish_old, finish_new, 1)
+          path.write_text(patched, encoding="utf-8")
           PY
           dotnet publish "$RUNNER_TEMP/LibOrbisPkg/PkgTool.Core/PkgTool.Core.csproj" -c Release -o "$RUNNER_TEMP/pkgtool"
           test -s "$RUNNER_TEMP/pkgtool/PkgTool.Core.dll"
