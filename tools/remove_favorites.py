@@ -97,11 +97,11 @@ if test_path.exists():
 # Keep the enclosing StoreState declaration syntactically complete after removals.
 # The StoreState struct must end with a semicolon immediately before the namespace.
 state, terminators = re.subn(
-    r"\n([ \t]*)}(?=[ \t]*\n[ \t]*} // namespace ns[ \t]*\n?$)",
+    r"\n([ \t]*)}(?=(?:[ \t]*\n)+[ \t]*} // namespace ns[ \t]*\n?$)",
     r"\n\1};",
     state, count=1)
 if not re.search(
-        r"\n[ \t]*};[ \t]*\n[ \t]*} // namespace ns[ \t]*\n?$", state):
+        r"\n[ \t]*};[ \t]*\n(?:[ \t]*\n)*[ \t]*} // namespace ns[ \t]*\n?$", state):
     raise SystemExit("StoreState struct terminator is missing after Favorites removal")
 
 write("src/ui/StoreState.h", state)
