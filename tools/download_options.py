@@ -18,6 +18,7 @@ rep("src/ui/StoreState.h",
     bool sourcePicker = false, sourceLoading = false, downloadRequest = false, enqueueRequest = false;""",
 """    int sourceSelected = 0;
     std::set<int> sourceSelectedItems;
+    int sourceMainIndex = 0;
     bool sourcePicker = false, sourceLoading = false, downloadRequest = false, enqueueRequest = false;""",
 "selected download entries state")
 
@@ -33,8 +34,18 @@ rep("src/ui/StoreState.h",
                 if (a == DOWN) sourceSelected = std::min(int(sources.size()) - 1, sourceSelected + 1);
                 if (a == CONFIRM) {
                     const auto found = sourceSelectedItems.find(sourceSelected);
-                    if (found == sourceSelectedItems.end()) sourceSelectedItems.insert(sourceSelected);
-                    else sourceSelectedItems.erase(found);
+                    if (found == sourceSelectedItems.end()) {
+                        sourceSelectedItems.insert(sourceSelected);
+                        if (sourceMainIndex < 0) sourceMainIndex = sourceSelected;
+                    } else {
+                        sourceSelectedItems.erase(found);
+                        if (sourceMainIndex == sourceSelected)
+                            sourceMainIndex = sourceSelectedItems.empty() ? -1 : *sourceSelectedItems.begin();
+                    }
+                }
+                if (a == FAVORITE) {
+                    sourceSelectedItems.insert(sourceSelected);
+                    sourceMainIndex = sourceSelected;
                 }
                 if (a == SEARCH) enqueueRequest = true;
             }
@@ -52,6 +63,7 @@ rep("src/app/Application.cpp",
         ui.sourceLoading = false;
         ui.sourceError = sourceError;
         ui.sourceSelectedItems.clear();
+        ui.sourceMainIndex = found.empty() ? -1 : 0;
         if (!found.empty()) ui.sourceSelectedItems.insert(0);
         if (found.size() == 1 && sourceError.empty()) {
             ui.enqueueRequest = true; // the only available package is selected
@@ -110,15 +122,16 @@ rep("src/ui/StoreView.cpp",
         const int start = s.sourceSelected / 5 * 5;
         for (int i = start; i < std::min(start + 5, int(s.sources.size())); ++i) {
             const bool checked = s.sourceSelectedItems.count(i) != 0;
-            const std::string kind = i == 0 ? "MAIN PACKAGE" : "OPTIONAL EXTRA";
+            const std::string kind = i == s.sourceMainIndex ? "BASE GAME" : "OPTIONAL EXTRA";
             const std::string label = std::string(checked ? "[X] " : "[ ] ") + kind + "  " + s.sources[i].title;
             option(box(x, frame.y + 174.0f + static_cast<float>(i - start) * 74.0f, width, 62.0f), label,
                    kFontBody, i == s.sourceSelected);
         }
     }
     dialogHints(frame, { { { Key::Cross }, tr("Select / deselect") },
+                         { { Key::Square }, tr("Set as base game") },
                          { { Key::Triangle }, tr("Download selected") },
                          { { Key::Circle }, tr("Back") } });""",
 "render package multi-select picker")
 
-print("Added multi-select package choices; first available entry is the default main package.")
+print("Added multi-select package choices; first available entry is the default base game; Square assigns a different selected entry as the base game.")
