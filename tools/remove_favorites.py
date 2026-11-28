@@ -113,6 +113,8 @@ view = view.replace(
                         kScreenW * 0.5f, 612, kFontBody, kMuted);""")
 view = view.replace("TAB_FAVORITES", "TAB_RECENT")
 view = re.sub(r'^.*Key::Square.*tr\("Favorite"\).*\n', '', view, flags=re.M)
+while "if (favorite)" in view:
+    view = remove_cpp_block(view, "    if (favorite)", "favorite badge or hint")
 write("src/ui/StoreView.cpp", view)
 
 app = read("src/app/Application.cpp")
