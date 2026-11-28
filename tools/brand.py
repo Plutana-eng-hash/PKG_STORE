@@ -18,7 +18,8 @@ edit("src/ui/Theme.h",[
 ("0x31b878","0x9b5cff"),("0x5ef0a8","0xc49aff"),("0x0a1a14","0x170d25"),
 ("Color(0.16f, 0.72f, 0.42f)","Color(0.48f, 0.20f, 0.88f)"),
 ("Color(0.035f, 0.085f, 0.066f, 0.96f)","Color(0.055f, 0.025f, 0.095f, 0.97f)"),
-("constexpr int kGridColumns = 8;","constexpr int kGridColumns = 6;"),\n("constexpr int kGridRows = 3;","constexpr int kGridRows = 2;"),
+("constexpr int kGridColumns = 8;","constexpr int kGridColumns = 6;"),
+("constexpr int kGridRows = 3;","constexpr int kGridRows = 2;"),
 ("constexpr float kCardW = 195.0f;","constexpr float kCardW = 252.0f;"),
 ("constexpr float kCardH = 195.0f;","constexpr float kCardH = 246.0f;"),
 ("constexpr float kCardGapX = 24.0f;","constexpr float kCardGapX = 24.0f;"),
@@ -58,7 +59,9 @@ edit("src/service_main.cpp",[
 "    serviceLog(\"Packaged worker started by request from the Downloads menu or service setup\");\n    // The standalone worker is a separate PS4 title and must explicitly obtain\n    // the same HEN/GoldHEN permissions as the service daemon before opening\n    // shared queue files and torrent sockets.\n    std::string workerPermissionError;\n    serviceLog(\"worker permission elevation begin\");\n    bool workerPermitted=portalServicePrivileges(workerPermissionError);\n    serviceLogReopen();\n    serviceLog(\"worker permission elevation result=%d uid=%d error=%s\",workerPermitted?1:0,getuid(),workerPermissionError.c_str());\n    if(!workerPermitted){serviceLog(\"worker stopped: PS4 permission plugin/API did not grant network and shared-storage access\");return 12;}")]);
 edit("src/ui/StoreView.cpp",[
 ("{0} peers","{0} connected"),
-("tr(\"UP TO 2 ACTIVE DOWNLOADS\")","tr(\"LIVE PEER STATUS · UP TO 2 ACTIVE DOWNLOADS\")"),\n("const char* const kTabs[] = { \"All games\", \"Favorites\", \"2024 & newer\", \"Downloads\" };", "const char* const kTabs[] = { \"Discover\", \"Saved\", \"New releases\", \"Downloads\" };"),\n("const char* const kCollections[] = { \"ALL GAMES\", \"FAVORITES\", \"2024 & NEWER\", \"DOWNLOADS\" };", "const char* const kCollections[] = { \"DISCOVER\", \"SAVED\", \"NEW RELEASES\", \"DOWNLOADS\" };")])
+("tr(\"UP TO 2 ACTIVE DOWNLOADS\")","tr(\"LIVE PEER STATUS · UP TO 2 ACTIVE DOWNLOADS\")"),
+("const char* const kTabs[] = { \"All games\", \"Favorites\", \"2024 & newer\", \"Downloads\" };", "const char* const kTabs[] = { \"Discover\", \"Saved\", \"New releases\", \"Downloads\" };"),
+("const char* const kCollections[] = { \"ALL GAMES\", \"FAVORITES\", \"2024 & NEWER\", \"DOWNLOADS\" };", "const char* const kCollections[] = { \"DISCOVER\", \"SAVED\", \"NEW RELEASES\", \"DOWNLOADS\" };")])
 edit("src/ui/StoreState.h", [("static constexpr int kGridColumns = 8;", "static constexpr int kGridColumns = 6;"), ("static constexpr int kGridPage = 24;", "static constexpr int kGridPage = 12;")])
 edit("src/sources_server.cpp",[
 ("NULL_store sources","PKG-Store sources"),("#0b1a14","#080610"),("#e8f5ee","#eee6fa"),
