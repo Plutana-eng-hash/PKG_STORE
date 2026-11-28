@@ -101,6 +101,14 @@ jobs:
               raise SystemExit("Could not locate outer-PFS digest block; refusing diagnostic patch")
           patched = patched.replace(old, new, 1)
           path.write_text(patched, encoding="utf-8")
+          # The CLI currently hides exceptions in its command runner; make failures actionable.
+          program = Path(sys.argv[1]).parents[2] / "PkgTool" / "Program.cs"
+          cli = program.read_text(encoding="utf-8-sig")
+          old_main = "    static void Main(string[] args)\n    {\n      Verb.Run(Verbs, args, AppDomain.CurrentDomain.FriendlyName);\n    }"
+          new_main = "    static void Main(string[] args)\n    {\n      try { Verb.Run(Verbs, args, AppDomain.CurrentDomain.FriendlyName); }\n      catch (Exception ex) { Console.Error.WriteLine(ex.ToString()); Environment.ExitCode = 1; }\n    }"
+          if old_main not in cli:
+              raise SystemExit("Could not locate PkgTool.Main for exception diagnostics")
+          program.write_text(cli.replace(old_main, new_main, 1), encoding="utf-8")
           PY
           dotnet publish "$RUNNER_TEMP/LibOrbisPkg/PkgTool.Core/PkgTool.Core.csproj" -c Release -o "$RUNNER_TEMP/pkgtool"
           test -s "$RUNNER_TEMP/pkgtool/PkgTool.Core.dll"
