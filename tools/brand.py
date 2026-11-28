@@ -48,6 +48,11 @@ edit("src/torrent.c", [
 ("int max_half=socket_compat?12:MAX_HALF;", "int max_half=socket_compat?20:MAX_HALF;"),
 ("attempted<8;attempted++", "attempted<16;attempted++")
 ])
+edit("src/torrent.c", [
+("fill_requests(t,c,now);", "if(now-start>=10000)fill_requests(t,c,now);"),
+("if(now-last_report>=500){last_report=now;unsigned peers=0,choking=0;for(int k=0;k<MAX_CONN;k++)if(conns[k].state==PS_ACTIVE){peers++;if(conns[k].peer_choking)choking++;}\n            char ph[200];\n            if(g_last_block&&now-g_last_block<10000)snprintf(ph,sizeof ph,\"Downloading\");\n            else if(!known){unsigned ok=0,bad=0;char ds[120];pthread_mutex_lock(&st_lock);for(size_t i=0;i<ntrk;i++){if(trk[i].last_success)ok++;else if(trk[i].fails)bad++;}snprintf(ds,sizeof ds,\"%s\",dht_status);pthread_mutex_unlock(&st_lock);\n                snprintf(ph,sizeof ph,\"Finding peers (trackers: %u ok, %u failing; %s)\",ok,bad,ds);}\n            else if(!peers)snprintf(ph,sizeof ph,\"Connecting to peers: 0 connected, %u known\",(unsigned)known);\n            else snprintf(ph,sizeof ph,\"Waiting for peers to send data: %u connected, %u choking us\",peers,choking);\n            report_now(ph,peers);}",
+"if(now-last_report>=500){last_report=now;unsigned peers=0,choking=0,connecting=0;for(int k=0;k<MAX_CONN;k++){if(conns[k].state==PS_ACTIVE){peers++;if(conns[k].peer_choking)choking++;}else if(conns[k].state)connecting++;}\n            unsigned failed=stats.refused+stats.timeout+stats.unreach+stats.other+stats.hs_fail+stats.choked_out+stats.idle_out+stats.banned;\n            char ph[200];\n            if(now-start<10000)snprintf(ph,sizeof ph,\"Searching peers: %u connected, %u connecting, %u failed; download starts in %u s\",peers,connecting,failed,(unsigned)((10000-(now-start)+999)/1000));\n            else if(g_last_block&&now-g_last_block<10000)snprintf(ph,sizeof ph,\"Downloading: %u connected, %u failed\",peers,failed);\n            else if(!known){unsigned ok=0,bad=0;char ds[120];pthread_mutex_lock(&st_lock);for(size_t i=0;i<ntrk;i++){if(trk[i].last_success)ok++;else if(trk[i].fails)bad++;}snprintf(ds,sizeof ds,\"%s\",dht_status);pthread_mutex_unlock(&st_lock);\n                snprintf(ph,sizeof ph,\"Finding peers: %u connected, %u connecting, %u failed; trackers %u ok/%u failing; %s\",peers,connecting,failed,ok,bad,ds);}\n            else snprintf(ph,sizeof ph,\"Peers: %u connected, %u connecting, %u failed, %u choking us\",peers,connecting,failed,choking);\n            report_now(ph,peers);}")
+])
 edit("src/ui/StoreState.h", [("static constexpr int kGridColumns = 8;", "static constexpr int kGridColumns = 6;"), ("static constexpr int kGridPage = 24;", "static constexpr int kGridPage = 18;")])
 edit("src/sources_server.cpp",[
 ("NULL_store sources","PKG-Store sources"),("#0b1a14","#080610"),("#e8f5ee","#eee6fa"),
@@ -73,6 +78,7 @@ for folder in ("src","assets"):
 
 edit("tools/build_icons.py",[
 ("from PIL import Image, ImageDraw, ImageFont, ImageFilter","from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps"),
+("bag = Image.open(SOURCE).convert(\"RGBA\")","bag = Image.open(SOURCE).convert(\"RGBA\")\\n    # Recolour the source logo used inside the app, not just icon0.png.\\n    alpha = bag.getchannel(\"A\")\\n    bag = ImageOps.colorize(ImageOps.grayscale(bag.convert(\"RGB\")), black=(30, 10, 48), white=(225, 204, 255)).convert(\"RGBA\")\\n    bag.putalpha(alpha)\\n    bag.save(SOURCE, format=\"PNG\", optimize=True)"),
 ("top, bottom = (3, 30, 22), (8, 64, 39)","top, bottom = (9, 4, 18), (42, 15, 72)"),
 ("bag = bag.resize((338, 338), Image.Resampling.LANCZOS)\n    image.alpha_composite(bag, (87, 22))","bag = bag.resize((338, 338), Image.Resampling.LANCZOS)\n    bag_alpha = bag.getchannel(\"A\")\n    bag = ImageOps.colorize(ImageOps.grayscale(bag.convert(\"RGB\")), black=(25, 9, 42), white=(225, 204, 255)).convert(\"RGBA\")\n    bag.putalpha(bag_alpha)\n    image.alpha_composite(bag, (87, 22))")
 ])
