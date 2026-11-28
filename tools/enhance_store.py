@@ -102,7 +102,7 @@ for a,b in [
     ("kGridTop, 4.0f, kGridHeight", "kGridTop, 4.0f, gridHeight"),
     ("track.h * kGridRows / static_cast<float>(rows)", "track.h * gridRows / static_cast<float>(rows)"),
     ("rows - kGridRows", "rows - gridRows"),
-]
+]:
     f=f.replace(a,b)
 s=s[:start]+f+s[end:]
 s=s.replace("StoreState::kGridPage - 1) / StoreState::kGridPage","s.gridPage() - 1) / s.gridPage()")
