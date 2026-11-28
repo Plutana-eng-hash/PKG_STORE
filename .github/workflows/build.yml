@@ -78,19 +78,22 @@ jobs:
           import re, sys
           path = Path(sys.argv[1])
           source = path.read_text(encoding="utf-8-sig")
-          pattern = r'    public Pkg Write\(string filename, Action<string> logger = null\)\s*\{.*?\n    \}\n\n    /// <summary>\n    /// Writes your PKG to the given stream'
-          replacement = """    public Pkg Write(string filename, Action<string> logger = null)
+          start = source.find("    public Pkg Write(string filename")
+          stream_start = source.find("    public Pkg Write(Stream s", start + 1)
+          if start < 0 or stream_start < 0:
+              raise SystemExit("Could not locate both PkgBuilder.Write overloads; refusing an unsafe patch")
+          doc_start = source.rfind("    /// <summary>", start, stream_start)
+          if doc_start < 0:
+              raise SystemExit("Could not locate stream overload documentation; refusing an unsafe patch")
+          method = """    public Pkg Write(string filename, Action<string> logger = null)
           {
             // Avoid Linux MemoryMappedFile finalization faults on large app PKGs.
             using (var stream = new FileStream(filename, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
               return Write(stream, logger);
           }
 
-          /// <summary>
-          /// Writes your PKG to the given stream"""
-          patched, count = re.subn(pattern, replacement, source, count=1, flags=re.S)
-          if count != 1:
-              raise SystemExit("Could not locate PkgBuilder.Write(filename); refusing an unsafe patch")
+          """
+          patched = source[:start] + method + source[doc_start:]
           path.write_text(patched, encoding="utf-8")
           PY
           dotnet publish "$RUNNER_TEMP/LibOrbisPkg/PkgTool.Core/PkgTool.Core.csproj" -c Release -o "$RUNNER_TEMP/pkgtool"
