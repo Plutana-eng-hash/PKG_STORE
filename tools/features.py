@@ -29,12 +29,21 @@ rep("src/ui/StoreState.h",
 """    int selected = 0, tab = 0, sort = 0, key = 0;""",
 """    int selected = 0, tab = 0, sort = 0, key = 0;
     int gridSize = 1;
-    bool updateScreen = false, updateCheckRequest = false, updateChecked = false, updateAvailable = false;
+    bool updateScreen = false, updateCheckRequest = true, updateChecked = false, updateAvailable = false;
     std::string updateVersion, updateAssetURL, updateChecksumURL, updateReleaseURL, updateStatus = "Checking GitHub Releases…";
-    static constexpr const char* kStoreVersion = "" + os.environ.get("STORE_VERSION", "v0.1.4") + "";
-    bool updateCheckRequest = true;
+    static constexpr const char* kStoreVersion = "v0.1.4";
     int gridColumns() const { return gridSize == 0 ? 6 : gridSize == 2 ? 4 : 5; }
     int gridPage() const { return gridColumns() * 2; }""","grid/update state")
+
+version = os.environ.get("STORE_VERSION", "v0.1.4")
+if not version.startswith("v") or not version[1:].replace(".", "").isdigit():
+    raise SystemExit("STORE_VERSION must be vMAJOR.MINOR.PATCH")
+p = root / "src/ui/StoreState.h"
+s = p.read_text(encoding="utf-8")
+s = s.replace('static constexpr const char* kStoreVersion = "v0.1.4";',
+              'static constexpr const char* kStoreVersion = "' + '{version}' + '";', 1)
+p.write_text(s, encoding="utf-8", newline="\\n")
+print("Embedded store version", version)
 rep("src/ui/StoreState.h",
 """                if (name == "auto-install") autoInstall = value != 0;""",
 """                if (name == "auto-install") autoInstall = value != 0;
