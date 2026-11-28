@@ -54,6 +54,7 @@ jobs:
           python3 tools/update_download_stage.py upstream
           python3 tools/download_options.py upstream
           python3 tools/sequential_auto_install.py upstream
+          python3 tools/peer_discovery_fix.py upstream
       - name: Install build dependencies
         run: |
           sudo apt-get update
