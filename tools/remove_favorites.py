@@ -86,7 +86,7 @@ if test_path.exists():
     # download cancellation. Remove only the obsolete Favorites state/API
     # assertions, retain Square cancellation, and update the four-tab contract.
     test_source, removed = re.subn(
-        r"\\s*g\\.favorites\\.clear\\(\\);.*?assert\\(g\\.favorites\\.empty\\(\\)\\);",
+        r"\s*g\.favorites\.clear\(\);.*?assert\(g\.favorites\.empty\(\)\);",
         "",
         test_source,
         count=1,
@@ -96,7 +96,7 @@ if test_path.exists():
         raise SystemExit("Could not locate obsolete Favorites-only regression assertions")
     test_source = test_source.replace("ui.action(FAVORITE)", "ui.action(SQUARE_ACTION)")
     test_source = test_source.replace("TAB_FAVORITES", "TAB_RECENT")
-    test_path.write_text(test_source, encoding="utf-8", newline="\\n")
+    test_path.write_text(test_source, encoding="utf-8", newline="\n")
 
 # The final brace from the upstream action handler can be consumed by
 # the Favorites block rewrite. The generated header must close StoreState
