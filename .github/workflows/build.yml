@@ -1,4 +1,5 @@
 name: Build PKG-Store
+# UI patch order is intentional: normalize bumper handlers before removing Favorites.
 
 on:
   push:
