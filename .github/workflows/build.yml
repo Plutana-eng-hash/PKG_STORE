@@ -1,4 +1,5 @@
 name: Build PKG-Store
+# UI patch order is intentional: normalize bumper handlers before removing Favorites.
 
 on:
   push:
@@ -32,7 +33,7 @@ jobs:
     name: PS4 installable package
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         name: Checkout PKG-Store build scripts
       - name: Checkout pinned PS4 source and apply branding
         env:
@@ -57,6 +58,7 @@ jobs:
           python3 tools/peer_discovery_fix.py upstream
           python3 tools/tab_navigation_fix.py upstream
           python3 tools/remove_favorites.py upstream
+          python3 tools/final_ui_fixes.py upstream
           python3 tools/limit_pkg_payload.py upstream
           echo '--- Generated StoreState.h ending ---'
           nl -ba upstream/src/ui/StoreState.h | tail -n 28
@@ -65,7 +67,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends clang lld llvm make nasm python3 python3-pil zip
       - name: Install .NET SDK for the current OpenOrbis package builder
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 8.0.x
       - name: Build a stream-based Linux PkgTool.Core
@@ -131,6 +133,25 @@ jobs:
               patched = patched.replace(old_stage, new_stage, 1)
           path.write_text(patched, encoding="utf-8")
           PY
+          # Modernize the pinned upstream C# helpers without changing the PKG algorithms.
+          python3 - "$RUNNER_TEMP/LibOrbisPkg" <<'PY'
+          from pathlib import Path
+          import re, sys
+          root = Path(sys.argv[1])
+          crypto = root / "LibOrbisPkg/Util/Crypto.cs"
+          source = crypto.read_text(encoding="utf-8-sig")
+          old = "return rsa.DecryptValue(eekpfs);"
+          if old not in source:
+              raise SystemExit("Could not locate obsolete RSA.DecryptValue call")
+          crypto.write_text(source.replace(old, "return rsa.Decrypt(eekpfs, RSAEncryptionPadding.Pkcs1);", 1), encoding="utf-8")
+          # Rename the two private implementation types that trigger CS8981.
+          for path in root.rglob("*.cs"):
+              source = path.read_text(encoding="utf-8-sig")
+              updated = re.sub(r"\bstorage\b", "Storage", source)
+              updated = re.sub(r"\binode\b", "Inode", updated)
+              if updated != source:
+                  path.write_text(updated, encoding="utf-8")
+          PY
           dotnet publish "$RUNNER_TEMP/LibOrbisPkg/PkgTool.Core/PkgTool.Core.csproj" -c Release -o "$RUNNER_TEMP/pkgtool"
           test -s "$RUNNER_TEMP/pkgtool/PkgTool.Core.dll"
           echo "PKGTOOL_DLL=$RUNNER_TEMP/pkgtool/PkgTool.Core.dll" >> "$GITHUB_ENV"
@@ -161,7 +182,7 @@ jobs:
         run: python3 tools/build_icons.py
       - name: Cache OpenOrbis toolchain
         id: toolchain-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ${{ runner.temp }}/openorbis
           key: openorbis-${{ env.OPENORBIS_VERSION }}
@@ -212,7 +233,7 @@ jobs:
           PY
           (cd dist && sha256sum PKG-Store-PS4.pkg | tee SHA256SUMS.txt)
       - name: Upload single PKG artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: PKG-Store-PS4
           path: |

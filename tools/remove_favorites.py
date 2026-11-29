@@ -111,10 +111,11 @@ while previous >= 0 and not state_lines[previous].strip():
     previous -= 1
 if previous < 0:
     raise SystemExit("StoreState closing brace is missing")
-# Always emit the aggregate terminator as its own line. This deliberately
-# avoids treating an unrelated preceding "};" (for a local declaration or
-# nested aggregate) as the StoreState terminator.
-state_lines.insert(namespace_line, "};")
+# Preserve an existing aggregate terminator. Earlier regex-based bumper
+# cleanup could consume it; the brace-aware cleanup no longer does, so only
+# restore it when it is genuinely missing.
+if state_lines[previous].strip() != "};":
+    state_lines.insert(namespace_line, "};")
 state = "\n".join(state_lines) + "\n"
 tail = state.splitlines()
 ns = next(i for i, line in enumerate(tail) if line.strip() == "} // namespace ns")
