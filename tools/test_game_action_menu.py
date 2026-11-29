@@ -13,11 +13,11 @@ bool dialogOpen() const
     return workerStarting || confirmWorkerRemoval || removeMenu || workerMenu || settings ||
            sourcePicker || keyboard;
 }
-void action(Action a)
-{
-    if (workerStarting || startWorker) return;
-    dirty = true;
-    notice.clear();
+    void action(Action a)
+    {
+        if (workerStarting || startWorker) return;
+        dirty = true;
+        notice.clear();
         // Open the selected game before any tab-specific input branches can consume Cross.
         if (a == CONFIRM && !dialogOpen() && tab != TAB_DOWNLOADS && tab != TAB_LIBRARY &&
             !detail && current()) {
