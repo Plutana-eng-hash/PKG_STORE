@@ -64,23 +64,4 @@ replace(
     "resolve app icons across internal and system appmeta locations"
 )
 
-# Library artwork cache keys must be unique to the app path; title IDs can
-# collide between installed applications and package-file entries.
-replace(
-    "src/ui/StoreView.cpp",
-    """        const std::string cacheKey=app.titleId.empty()?app.pkgPath:app.titleId;""",
-    """        const std::string cacheKey=app.kind=="PKG" ? app.pkgPath : app.appPath;""",
-    "use per-install icon cache keys"
-)
-
-# Avoid claiming a scan is empty when no app roots are readable: preserve the
-# explicit root/error diagnostics and show an actionable message.
-replace(
-    "src/ui/StoreView.cpp",
-    """        r_.textCentered("L3 rescans installed apps and PKG files in internal / USB storage.", kScreenW * 0.5f, 592, kFontBody, kMuted);""",
-    """        r_.textCentered("L3 rescans installed apps and PKG files in internal / USB storage.", kScreenW * 0.5f, 592, kFontBody, kMuted);
-        r_.textCentered(s.libraryScanStatus, kScreenW * 0.5f, 620, 17, kAccentBright);""",
-    "show Library scan diagnostics in empty state"
-)
-
 print("Version picker and automatic Library scan/icon resolution fixes applied.")
