@@ -46,7 +46,7 @@ bool dialogOpen() const
         self.assertIn("GameMenuAction::Favorite", result)
         self.assertIn("GameMenuAction::DeleteDownload", result)
         self.assertIn("openGameActionMenu();", result)
-        self.assertNotIn("if (a == CONFIRM && !dialogOpen()", result)
+        self.assertNotIn("!detail && current()) {\n            detail = true;", result)
 
     def test_dialog_routing_and_view_controls(self):
         result = transform_state(self.state_fixture())
