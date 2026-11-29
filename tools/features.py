@@ -155,7 +155,7 @@ pairs=[
 ("track.h * kGridRows / static_cast<float>(rows)","track.h * gridRows / static_cast<float>(rows)"),
 ("rows - kGridRows","rows - gridRows")]
 for old,new in pairs: f=f.replace(old,new)
-f=f.replace("const auto turn = [windowStart](int index)", "const auto turn = [windowStart, gridColumns, gridRows](int index)")
+f=f.replace("const auto turn = [windowStart](int index)", "const auto turn = [windowStart, gridColumns](int index)")
 p.write_text(s[:a]+f+s[b:],encoding="utf-8",newline="\n")
 s=p.read_text(encoding="utf-8")
 s=s.replace("StoreState::kGridPage - 1) / StoreState::kGridPage","s.gridPage() - 1) / s.gridPage()")
@@ -173,10 +173,10 @@ rep("src/ui/StoreView.cpp",
         r_.text(s.updateVersion.empty() ? "Not available" : s.updateVersion, x, frame.y + 300, 34, kAccentBright);
         r_.textLines(s.updateStatus, x, frame.y + 370, kFontBody, kText, width, 3);
         if (s.updateAvailable) {
-            r_.textLines("A newer PKG-Store package is attached to the latest approved GitHub Release.", x, frame.y + 470, kFontSmall, kMuted, width, 3);
+            r_.textLines("The verified package will be saved to /data/pkg for GoldHEN Package Installer.", x, frame.y + 470, kFontSmall, kMuted, width, 3);
             r_.textLines(s.updateAssetURL, x, frame.y + 550, kFontSmall, kAccentBright, width, 3);
         }
-        dialogHints(frame, {{{Key::Cross}, tr(s.updateAvailable ? "Install update" : "Check for update")}, {{Key::Circle}, tr("Back")}});
+        dialogHints(frame, {{{Key::Cross}, tr(s.updateAvailable ? "Download to GoldHEN" : "Check for update")}, {{Key::Circle}, tr("Back")}});
         return;
     }
     const char* gridLabel = s.gridSize == 0 ? "Compact · 6 columns" : s.gridSize == 2 ? "Large covers · 4 columns" : "Balanced · 5 columns";

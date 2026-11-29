@@ -76,7 +76,8 @@ state = remove_cpp_block(state, "    bool favoriteGroup(", "favorite group helpe
 state = remove_cpp_block(state, "    // A game is a favorite as a whole", "favorite toggle and persistence")
 state = remove_cpp_block(state, "        if (a == FAVORITE && !keyboard)", "catalogue Favorite button action")
 state = state.replace("FAVORITE", "SQUARE_ACTION")
-state = state.replace("constexpr int tabCount = 5;", "constexpr int tabCount = 4;")
+if "constexpr int tabCount = static_cast<int>(TAB_LIBRARY) + 1;" not in state:
+    raise SystemExit("Tab navigation must derive its wrap count from the final tab enum")
 # The upstream host regression test still exercised the removed Favorites API.
 # Drop only those obsolete assertions so the remaining catalogue tests still run.
 test_path = root / "tests/test_catalog.cpp"
@@ -111,10 +112,11 @@ while previous >= 0 and not state_lines[previous].strip():
     previous -= 1
 if previous < 0:
     raise SystemExit("StoreState closing brace is missing")
-# Always emit the aggregate terminator as its own line. This deliberately
-# avoids treating an unrelated preceding "};" (for a local declaration or
-# nested aggregate) as the StoreState terminator.
-state_lines.insert(namespace_line, "};")
+# Add the aggregate terminator only when the action rewrite actually
+# consumed it. The upstream header may already end with "};"; duplicating it
+# closes the namespace early and produces an extraneous final brace.
+if state_lines[previous].strip() != "};":
+    state_lines.insert(namespace_line, "};")
 state = "\n".join(state_lines) + "\n"
 tail = state.splitlines()
 ns = next(i for i, line in enumerate(tail) if line.strip() == "} // namespace ns")
@@ -181,6 +183,6 @@ for rel in ("src/ui/StoreState.h", "src/ui/StoreView.cpp", "src/app/Application.
 view = read("src/ui/StoreView.cpp")
 if '"Discover", "Saved"' in view or '"DISCOVER", "SAVED"' in view:
     raise SystemExit("The old Saved/Favorites tab label remains")
-if "constexpr int tabCount = 4;" not in read("src/ui/StoreState.h"):
-    raise SystemExit("Four-tab navigation validation failed")
+if "constexpr int tabCount = static_cast<int>(TAB_LIBRARY) + 1;" not in read("src/ui/StoreState.h"):
+    raise SystemExit("Dynamic four-tab navigation validation failed")
 print("Favorites removed from UI, state, persistence, and actions; four tabs remain.")

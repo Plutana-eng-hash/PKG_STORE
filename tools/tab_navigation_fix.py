@@ -72,7 +72,6 @@ def transform(source: str) -> str:
     for match in reversed(matches):
         source = _remove_handler(source, match)
 
-    # The handler must run before Library/Downloads branches return early.
     anchors = [
         m.start() for m in re.finditer(
             r"(?m)^[ \t]{8}if\s*\(\s*tab\s*==\s*TAB_(?:LIBRARY|DOWNLOADS)\s*\)",
@@ -82,13 +81,12 @@ def transform(source: str) -> str:
     if not anchors:
         raise SystemExit("Could not locate the first Library/Downloads screen branch")
     anchor = min(anchors)
-    has_library = bool(re.search(r"\bTAB_LIBRARY\s*(?:=|,)", source))
-    tab_count = 5 if has_library else 4
-
     handler = f"""        // Process shoulder buttons before any screen-specific branch can return.
         // L1/R1 always traverse the same tab order and wrap at both ends.
         if (a == TAB_PREV || a == TAB_NEXT) {{
-            constexpr int tabCount = {tab_count};
+            // Derive the wrap count from the final enum so later build patches
+            // that remove or add tabs cannot leave navigation out of sync.
+            constexpr int tabCount = static_cast<int>(TAB_LIBRARY) + 1;
             tab = (tab + (a == TAB_NEXT ? 1 : tabCount - 1)) % tabCount;
             selected = 0;
             jobSelected = 0;
@@ -106,14 +104,46 @@ def transform(source: str) -> str:
     return source
 
 
+def debounce_shoulder_input(source: str) -> str:
+    """Ignore transient L1/R1 release/re-press noise for 250 ms."""
+    old = """    for (const Binding& binding : bindings) {
+        if (pad_.pressed(binding.button)) {
+            ui.action(binding.action);
+        }
+    }"""
+    new = """    // A noisy controller connection can briefly report L1/R1 released and
+    // pressed again. Suppress that duplicate edge so one physical press moves
+    // exactly one tab. This does not affect d-pad repeat or face-button input.
+    static uint64_t lastPrevAction = 0;
+    static uint64_t lastNextAction = 0;
+    const uint64_t inputNow = sceKernelGetProcessTime();
+    for (const Binding& binding : bindings) {
+        if (!pad_.pressed(binding.button)) continue;
+        if (binding.action == TAB_PREV) {
+            if (lastPrevAction && inputNow - lastPrevAction < 250000) continue;
+            lastPrevAction = inputNow;
+        } else if (binding.action == TAB_NEXT) {
+            if (lastNextAction && inputNow - lastNextAction < 250000) continue;
+            lastNextAction = inputNow;
+        }
+        ui.action(binding.action);
+    }"""
+    if "lastPrevAction" in source and "lastNextAction" in source:
+        return source
+    if old not in source:
+        raise SystemExit("Could not locate controller binding loop; refusing to patch input handling")
+    return source.replace(old, new, 1)
+
+
 def main() -> None:
     root = Path(sys.argv[1]).resolve()
-    path = root / "src/ui/StoreState.h"
-    original = path.read_text(encoding="utf-8")
-    updated = transform(original)
-    path.write_text(updated, encoding="utf-8", newline="\n")
-    tab_count = 5 if re.search(r"\bTAB_LIBRARY\s*(?:=|,)", updated) else 4
-    print(f"Unified L1/R1 navigation across {tab_count} tabs with wraparound.")
+    state_path = root / "src/ui/StoreState.h"
+    state_path.write_text(transform(state_path.read_text(encoding="utf-8")),
+                          encoding="utf-8", newline="\n")
+    app_path = root / "src/app/Application.cpp"
+    app_path.write_text(debounce_shoulder_input(app_path.read_text(encoding="utf-8")),
+                        encoding="utf-8", newline="\n")
+    print("Unified L1/R1 tab navigation and debounced duplicate shoulder-button edges.")
 
 
 if __name__ == "__main__":

@@ -19,6 +19,7 @@ on:
         default: ""
 
 permissions:
+  actions: read
   contents: write
 
 env:
@@ -32,10 +33,18 @@ jobs:
     name: PS4 installable package
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         name: Checkout PKG-Store build scripts
       - name: Test PS4 L1/R1 tab navigation patch
         run: python3 tools/test_tab_navigation_fix.py
+      - name: Test PS4 game action menu patch
+        run: python3 tools/test_game_action_menu.py
+      - name: Test PS4 selected-package download action
+        run: python3 tools/test_download_options.py
+      - name: Test GoldHEN update package handoff
+        run: python3 tools/test_auto_update.py
+      - name: Test PS4 peer discovery and tracker fallbacks
+        run: python3 tools/test_peer_discovery_fix.py
       - name: Checkout pinned PS4 source and apply branding
         env:
           STORE_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && inputs.release_tag || github.ref_type == 'tag' && github.ref_name || 'v0.1.4' }}
@@ -52,22 +61,19 @@ jobs:
           python3 tools/install_batch_library_art.py upstream
           python3 tools/overlay_layout_fix.py upstream
           python3 tools/profile_header.py upstream
-          python3 tools/update_progress.py upstream
-          python3 tools/update_download_stage.py upstream
           python3 tools/download_options.py upstream
           python3 tools/sequential_auto_install.py upstream
           python3 tools/peer_discovery_fix.py upstream
           python3 tools/tab_navigation_fix.py upstream
+          python3 tools/game_action_menu.py upstream
           python3 tools/remove_favorites.py upstream
           python3 tools/limit_pkg_payload.py upstream
-          echo '--- Generated StoreState.h ending ---'
-          nl -ba upstream/src/ui/StoreState.h | tail -n 28
       - name: Install build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends clang lld llvm make nasm python3 python3-pil zip
       - name: Install .NET SDK for the current OpenOrbis package builder
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
       - name: Build a stream-based Linux PkgTool.Core
@@ -163,7 +169,7 @@ jobs:
         run: python3 tools/build_icons.py
       - name: Cache OpenOrbis toolchain
         id: toolchain-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/openorbis
           key: openorbis-${{ env.OPENORBIS_VERSION }}
@@ -214,15 +220,56 @@ jobs:
           PY
           (cd dist && sha256sum PKG-Store-PS4.pkg | tee SHA256SUMS.txt)
       - name: Upload single PKG artifact
-        uses: actions/upload-artifact@v4
+        id: upload-pkg
+        uses: actions/upload-artifact@v7
         with:
           name: PKG-Store-PS4
           path: |
             upstream/dist/PKG-Store-PS4.pkg
             upstream/dist/SHA256SUMS.txt
           if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+      - name: Download and verify uploaded PKG artifact
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload-pkg.outputs.artifact-id }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifact-verification
+          archive="$RUNNER_TEMP/pkg-store-artifact.zip"
+          downloaded=false
+          for attempt in 1 2 3 4 5 6 7 8; do
+            if curl -fsSL \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer $GITHUB_TOKEN" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" \
+              -o "$archive" && unzip -tq "$archive" >/dev/null 2>&1; then
+              downloaded=true
+              break
+            fi
+            rm -f "$archive"
+            echo "Artifact is not visible yet (attempt $attempt/8); retrying."
+            sleep 2
+          done
+          test "$downloaded" = true
+          unzip -q "$archive" -d artifact-verification
+          rm -f "$archive"
+      - name: Verify artifact transfer and checksum
+        run: |
+          set -euo pipefail
+          cd artifact-verification
+          test -s PKG-Store-PS4.pkg
+          test -s SHA256SUMS.txt
+          test "$(dd if=PKG-Store-PS4.pkg bs=1 count=4 2>/dev/null | od -An -tx1 | tr -d ' \\n')" = "7f434e54"
+          sha256sum --check SHA256SUMS.txt
+          echo "Artifact transfer verified: $(stat -c '%s bytes' PKG-Store-PS4.pkg)"
       # Keep the verified package artifact even when a separate host regression
       # test catches an unrelated UI/state regression.
+      - name: Align upstream host regression tests
+        working-directory: upstream
+        run: python3 "$GITHUB_WORKSPACE/tools/patch_upstream_regressions.py" "$PWD"
       - name: Run upstream host regression suite
         working-directory: upstream
         run: mkdir -p build && make test HOST_CC=clang HOST_CXX=clang++
