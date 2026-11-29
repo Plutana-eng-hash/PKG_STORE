@@ -40,6 +40,8 @@ jobs:
         run: python3 tools/test_game_action_menu.py
       - name: Test GoldHEN update package handoff
         run: python3 tools/test_auto_update.py
+      - name: Test PS4 peer discovery and tracker fallbacks
+        run: python3 tools/test_peer_discovery_fix.py
       - name: Checkout pinned PS4 source and apply branding
         env:
           STORE_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && inputs.release_tag || github.ref_type == 'tag' && github.ref_name || 'v0.1.4' }}
