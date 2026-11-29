@@ -131,7 +131,7 @@ def debounce_shoulder_input(source: str) -> str:
     }"""
     if old not in source:
         raise SystemExit("Could not locate controller binding loop; refusing to patch input handling")
-    if "lastShoulderAction" in source:
+    if "lastPrevAction" in source and "lastNextAction" in source:
         return source
     return source.replace(old, new, 1)
 
