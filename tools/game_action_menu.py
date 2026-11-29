@@ -165,8 +165,8 @@ def transform_view(source: str) -> str:
     )
     source = replace_once(
         source,
-        "        if (s.sourcePicker) drawSourcePicker(s);",
-        """        if (s.gameActionMenu && s.current()) {
+        "        } else if (s.trailerOpen) {",
+        """        } else if (s.gameActionMenu && s.current()) {
             const int count = static_cast<int>(s.gameMenuActions.size());
             const Rect frame = dialog(1040, 260.0f + count * 68.0f, "GAME OPTIONS");
             const float x = frame.x + 56.0f;
@@ -180,7 +180,9 @@ def transform_view(source: str) -> str:
             }
             dialogHints(frame, {{{Key::Cross}, tr("Select")}, {{Key::Circle}, tr("Back")}});
         }
-        if (s.sourcePicker) drawSourcePicker(s);""",
+        } else if (s.trailerOpen) {
+            drawTrailer(s, trailerStatus, trailerProgress);
+        }""",
         "render game action menu",
     )
     source = replace_once(
