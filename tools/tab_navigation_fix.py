@@ -5,7 +5,7 @@ import re
 import sys
 
 HANDLER = re.compile(
-    r"(?m)^[ \\t]*if\\s*\\(\\s*a\\s*==\\s*TAB_PREV\\s*\\|\\|\\s*a\\s*==\\s*TAB_NEXT\\s*\\)"
+    r"(?m)^[ \t]*if\s*\(\s*a\s*==\s*TAB_PREV\s*\|\|\s*a\s*==\s*TAB_NEXT\s*\)"
 )
 
 
@@ -13,7 +13,7 @@ def _remove_handler(source: str, match: re.Match) -> str:
     """Remove one complete legacy if block, including nested braces."""
     start = match.start()
     brace = source.find("{", match.end())
-    newline = source.find("\\n", match.end())
+    newline = source.find("\n", match.end())
     if brace < 0 or (newline >= 0 and newline < brace):
         end = newline + 1 if newline >= 0 else len(source)
         return source[:start] + source[end:]
@@ -28,7 +28,7 @@ def _remove_handler(source: str, match: re.Match) -> str:
         ch = source[i]
         nxt = source[i + 1] if i + 1 < len(source) else ""
         if line_comment:
-            if ch == "\\n":
+            if ch == "\n":
                 line_comment = False
         elif block_comment:
             if ch == "*" and nxt == "/":
@@ -37,7 +37,7 @@ def _remove_handler(source: str, match: re.Match) -> str:
         elif quote:
             if escaped:
                 escaped = False
-            elif ch == "\\\\":
+            elif ch == "\\":
                 escaped = True
             elif ch == quote:
                 quote = None
@@ -55,7 +55,7 @@ def _remove_handler(source: str, match: re.Match) -> str:
             depth -= 1
             if depth == 0:
                 end = i + 1
-                if end < len(source) and source[end] == "\\n":
+                if end < len(source) and source[end] == "\n":
                     end += 1
                 return source[:start] + source[end:]
         i += 1
@@ -74,17 +74,17 @@ def transform(source: str) -> str:
 
     anchors = [
         m.start() for m in re.finditer(
-            r"(?m)^[ \\t]{8}if\\s*\\(\\s*tab\\s*==\\s*TAB_(?:LIBRARY|DOWNLOADS)\\s*\\)",
+            r"(?m)^[ \t]{8}if\s*\(\s*tab\s*==\s*TAB_(?:LIBRARY|DOWNLOADS)\s*\)",
             source,
         )
     ]
     if not anchors:
         raise SystemExit("Could not locate the first Library/Downloads screen branch")
     anchor = min(anchors)
-    has_library = bool(re.search(r"\\bTAB_LIBRARY\\s*(?:=|,)", source))
+    has_library = bool(re.search(r"\bTAB_LIBRARY\s*(?:=|,)", source))
     tab_count = 5 if has_library else 4
 
-    handler = f\"""        // Process shoulder buttons before any screen-specific branch can return.
+    handler = f"""        // Process shoulder buttons before any screen-specific branch can return.
         // L1/R1 always traverse the same tab order and wrap at both ends.
         if (a == TAB_PREV || a == TAB_NEXT) {{
             constexpr int tabCount = {tab_count};
@@ -95,7 +95,7 @@ def transform(source: str) -> str:
             if (tab <= TAB_RECENT) filter();
             return;
         }}
-\"""
+"""
     source = source[:anchor] + handler + source[anchor:]
 
     if len(HANDLER.findall(source)) != 1:
@@ -136,10 +136,10 @@ def main() -> None:
     root = Path(sys.argv[1]).resolve()
     state_path = root / "src/ui/StoreState.h"
     state_path.write_text(transform(state_path.read_text(encoding="utf-8")),
-                          encoding="utf-8", newline="\\n")
+                          encoding="utf-8", newline="\n")
     app_path = root / "src/app/Application.cpp"
     app_path.write_text(debounce_shoulder_input(app_path.read_text(encoding="utf-8")),
-                        encoding="utf-8", newline="\\n")
+                        encoding="utf-8", newline="\n")
     print("Unified L1/R1 tab navigation and debounced duplicate shoulder-button edges.")
 
 
