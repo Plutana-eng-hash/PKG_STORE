@@ -246,37 +246,9 @@ jobs:
           echo "Artifact transfer verified: $(stat -c '%s bytes' PKG-Store-PS4.pkg)"
       # Keep the verified package artifact even when a separate host regression
       # test catches an unrelated UI/state regression.
-      - name: Align catalogue regression with the explicit game options menu
+      - name: Align upstream host regression tests
         working-directory: upstream
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          path = Path("tests/test_catalog.cpp")
-          source = path.read_text(encoding="utf-8")
-          old = """        g.action(CONFIRM);
-                  assert(g.detail && g.variantSelected == 0 && !g.canDownloadVersion());"""
-          new = """        g.action(CONFIRM);
-                  assert(g.gameActionMenu && !g.detail);
-                  g.action(DOWN); // Details follows Start / download when no completed job exists.
-                  g.action(CONFIRM);
-                  assert(g.detail && g.variantSelected == 0 && !g.canDownloadVersion());"""
-          if source.count(old) != 1:
-              raise SystemExit("Expected exactly one legacy direct-details assertion in test_catalog.cpp")
-          path.write_text(source.replace(old, new, 1), encoding="utf-8")
-          swarm = Path("tests/test_torrent_swarm.py")
-          source = swarm.read_text(encoding="utf-8")
-          old = """                    s = socket.create_connection(('127.0.0.1', port), timeout=40)
-                    s.sendall(b'\\x13BitTorrent protocol' + b'\\x00' * 8 + IHASH + os.urandom(20))
-                    hs = exact(s, 68)
-                    if hs[28:48] == IHASH: serve_pieces(s, {}, stats)"""
-          new = """                    with socket.create_connection(('127.0.0.1', port), timeout=40) as s:
-                        s.sendall(b'\\x13BitTorrent protocol' + b'\\x00' * 8 + IHASH + os.urandom(20))
-                        hs = exact(s, 68)
-                        if hs[28:48] == IHASH: serve_pieces(s, {}, stats)"""
-          if source.count(old) != 1:
-              raise SystemExit("Expected exactly one incoming-peer socket lifecycle in test_torrent_swarm.py")
-          swarm.write_text(source.replace(old, new, 1), encoding="utf-8")
-          PY
+        run: python3 "$GITHUB_WORKSPACE/tools/patch_upstream_regressions.py" "$PWD"
       - name: Run upstream host regression suite
         working-directory: upstream
         run: mkdir -p build && make test HOST_CC=clang HOST_CXX=clang++
