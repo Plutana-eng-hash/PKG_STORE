@@ -59,7 +59,8 @@ class TabNavigationPatchTests(unittest.TestCase):
         }
     }"""
         result = debounce_shoulder_input(source)
-        self.assertIn("lastShoulderAction", result)
+        self.assertIn("lastPrevAction", result)
+        self.assertIn("lastNextAction", result)
         self.assertIn("inputNow - lastShoulderAction < 250000", result)
         self.assertIn("ui.action(binding.action);", result)
         self.assertEqual(debounce_shoulder_input(result), result)
