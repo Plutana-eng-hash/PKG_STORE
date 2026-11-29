@@ -13,24 +13,7 @@ def replace(rel, old, new, label):
     path.write_text(source.replace(old, new, 1), encoding="utf-8", newline="\n")
     print("Applied", label)
 
-# A grouped game must always open the version chooser when the user confirms
-# while the selected version is not yet eligible for download. This protects
-# the picker from focus changes introduced by other screen/navigation patches.
-replace(
-    "src/ui/StoreState.h",
-    """            if (a == CONFIRM) {
-                switch (detailFocus) {
-                    case DetailFocus::Version:""",
-    """            if (a == CONFIRM && several && !downloadReady) {
-                versionChoice = std::clamp(variantSelected, 0, static_cast<int>(group->size()) - 1);
-                versionPicker = true;
-                return;
-            }
-            if (a == CONFIRM) {
-                switch (detailFocus) {
-                    case DetailFocus::Version:""",
-    "always open version picker for unconfirmed multi-version games"
-)
+# Preserve the upstream detail-focus and version-selection state machine unchanged.
 
 # Entering Library performs a real scan instead of presenting an empty,
 # never-populated list until the user discovers the L3 refresh shortcut.
