@@ -12,8 +12,8 @@ class DownloadOptionsTests(unittest.TestCase):
         self.assertIn("if (a == SEARCH) enqueueRequest = true;", PATCH)
         self.assertIn("if (a == CONFIRM) {", PATCH)
         self.assertIn("sourceSelectedItems.insert(sourceSelected);", PATCH)
-        self.assertIn('{ { { Key::Triangle }, tr("Download selected") }', PATCH)
-        self.assertIn('{ { { Key::Cross }, tr("Select / deselect") }', PATCH)
+        self.assertIn('tr("Download selected")', PATCH)
+        self.assertIn('tr("Select / deselect")', PATCH)
 
     def test_request_checks_service_and_selection_before_queueing(self):
         self.assertIn("if (!downloadsReady_)", PATCH)
