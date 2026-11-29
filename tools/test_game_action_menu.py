@@ -34,7 +34,8 @@ bool dialogOpen() const
 
     def view_fixture(self):
         return """const unsigned open = (s.workerStarting ? 1024u : s.confirmWorkerRemoval ? 512u : s.workerMenu || s.removeMenu ? 256u : 0u);
-        } else if (s.trailerOpen) {\n            drawTrailer(s, trailerStatus, trailerProgress);
+        } else if (s.trailerOpen) {
+            drawTrailer(s, trailerStatus, trailerProgress);
                    { { { Key::Cross }, tr("Details") },
 """
 
