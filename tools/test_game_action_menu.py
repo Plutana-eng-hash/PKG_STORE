@@ -57,7 +57,7 @@ bool dialogOpen() const
         result = transform_state(self.state_fixture())
         self.assertIn("return gameActionMenu || workerStarting", result)
         view = transform_view(self.view_fixture())
-        self.assertIn("s.gameActionMenu ? 16384u", view)
+        self.assertIn("s.gameActionMenu ? 32768u", view)
         self.assertIn("GAME OPTIONS", view)
         self.assertIn("220.0f + count * 54.0f", view)
         self.assertIn("i) * 46.0f", view)
