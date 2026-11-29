@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Add a real controller-driven action menu to every catalogue game tile."""
 from pathlib import Path
+import re
 import sys
 
 
@@ -136,27 +137,22 @@ enum class GameMenuAction { Start, Details, Versions, Favorite, DeleteDownload, 
             return;
         }"""
     source = replace_once(source, anchor, addition, "action menu controller handler")
-    source = replace_once(
+    # Intercept the original direct-detail shortcut before it executes. Keep the
+    # legacy block unreachable as a safe fallback for source variants.
+    direct = re.search(
+        r"(?m)^[ \\t]*if\\s*\\(\\s*a\\s*==\\s*CONFIRM\\s*&&\\s*!dialogOpen\\(\\)\\s*&&\\s*tab\\s*!=\\s*TAB_DOWNLOADS",
         source,
-        """        // Open the selected game before any tab-specific input branches can consume Cross.
-        if (a == CONFIRM && !dialogOpen() && tab != TAB_DOWNLOADS && tab != TAB_LIBRARY &&
-            !detail && current()) {
-            detail = true;
-            variantSelected = 0;
-            versionConfirmed = false;
-            const auto* group = currentGroup();
-            detailFocus = group && group->size() > 1 ? DetailFocus::Version : DetailFocus::Download;
-            if (const auto* game = current()) setGameMedia(game->id, 0, "");
-            return;
-        }""",
-        """        // X opens the game's action sheet; details/downloads are explicit menu actions.
+    )
+    if not direct:
+        raise SystemExit("Could not locate the catalogue X shortcut to route into the game action menu")
+    trigger = """        // X opens the game's action sheet; details/downloads are explicit menu actions.
         if (a == CONFIRM && !dialogOpen() && tab != TAB_DOWNLOADS && tab != TAB_LIBRARY &&
             !detail && current()) {
             openGameActionMenu();
             return;
-        }""",
-        "replace direct detail launch with game action menu",
-    )
+        }
+"""
+    source = source[:direct.start()] + trigger + source[direct.start():]
     return source
 
 
