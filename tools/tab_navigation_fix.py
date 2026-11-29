@@ -62,8 +62,8 @@ if not enum: raise SystemExit("Could not find top-level Tab enum")
 tabs = re.findall(r"\b(TAB_[A-Z0-9_]+)\s*(?:=\s*\d+)?", enum.group(1))
 tabs = [name for name in tabs if name not in ("TAB_FAVORITES", "TAB_COUNT")]
 tab_count = len(tabs)
-if tab_count != 5:
-    raise SystemExit(f"Expected five source tabs before Favorites removal, found {tab_count}: {tabs}")
+if tab_count not in (4, 5):
+    raise SystemExit(f"Expected four visible tabs or five pre-cleanup tabs, found {tab_count}: {tabs}")
 
 anchor = "        if (tab == TAB_LIBRARY) {"
 if anchor not in source:
@@ -71,10 +71,10 @@ if anchor not in source:
 if anchor not in source:
     raise SystemExit("Could not locate the top-level tab dispatch")
 
-handler = """        // Consume each shoulder event once, before any screen-specific branch.
-        // Favorites is removed immediately afterward; the final visible order is Discover, New releases, Downloads, Library.
+handler = f"""        // Consume each shoulder event once, before any screen-specific branch.
+        // Favorites is removed immediately afterward when present; the final visible order is Discover, New releases, Downloads, Library.
         if (a == TAB_PREV || a == TAB_NEXT) {
-            constexpr int tabCount = 5;
+            constexpr int tabCount = {tab_count};
             const int direction = (a == TAB_NEXT) ? 1 : -1;
             tab = (tab + direction + tabCount) % tabCount;
             selected = 0;
