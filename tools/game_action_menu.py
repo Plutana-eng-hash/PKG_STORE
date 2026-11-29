@@ -212,7 +212,7 @@ def transform_view(source: str) -> str:
     source = replace_once(
         source,
         "const unsigned open = (s.workerStarting ? 1024u",
-        "const unsigned open = (s.gameActionMenu ? 16384u : 0u) | (s.workerStarting ? 1024u",
+        "const unsigned open = (s.gameActionMenu ? 32768u : 0u) | (s.workerStarting ? 1024u",
         "game action dialog animation state",
     )
     source = replace_once(
