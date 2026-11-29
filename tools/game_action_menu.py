@@ -115,7 +115,7 @@ enum class GameMenuAction { Start, Details, Versions, Favorite, DeleteDownload, 
                         if (index >= 0 && index < static_cast<int>(jobs.size())) {
                             cancelJob = jobs[index].id;
                             removeMenu = true;
-                            menuChoice = 0;
+                            menuChoice = 1;
                         }
                         break;
                     }
