@@ -32,7 +32,7 @@ jobs:
     name: PS4 installable package
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         name: Checkout PKG-Store build scripts
       - name: Checkout pinned PS4 source and apply branding
         env:
@@ -57,6 +57,7 @@ jobs:
           python3 tools/peer_discovery_fix.py upstream
           python3 tools/tab_navigation_fix.py upstream
           python3 tools/remove_favorites.py upstream
+          python3 tools/final_ui_fixes.py upstream
           python3 tools/limit_pkg_payload.py upstream
           echo '--- Generated StoreState.h ending ---'
           nl -ba upstream/src/ui/StoreState.h | tail -n 28
@@ -65,7 +66,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends clang lld llvm make nasm python3 python3-pil zip
       - name: Install .NET SDK for the current OpenOrbis package builder
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 8.0.x
       - name: Build a stream-based Linux PkgTool.Core
@@ -161,7 +162,7 @@ jobs:
         run: python3 tools/build_icons.py
       - name: Cache OpenOrbis toolchain
         id: toolchain-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ${{ runner.temp }}/openorbis
           key: openorbis-${{ env.OPENORBIS_VERSION }}
@@ -212,7 +213,7 @@ jobs:
           PY
           (cd dist && sha256sum PKG-Store-PS4.pkg | tee SHA256SUMS.txt)
       - name: Upload single PKG artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: PKG-Store-PS4
           path: |
