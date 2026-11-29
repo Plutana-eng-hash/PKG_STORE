@@ -71,10 +71,10 @@ if anchor not in source:
 if anchor not in source:
     raise SystemExit("Could not locate the top-level tab dispatch")
 
-handler = f"""        // Consume each shoulder event once, before any screen-specific branch.
+handler = """        // Consume each shoulder event once, before any screen-specific branch.
         // Favorites is removed immediately afterward when present; the final visible order is Discover, New releases, Downloads, Library.
         if (a == TAB_PREV || a == TAB_NEXT) {
-            constexpr int tabCount = {tab_count};
+            constexpr int tabCount = __TAB_COUNT__;
             const int direction = (a == TAB_NEXT) ? 1 : -1;
             tab = (tab + direction + tabCount) % tabCount;
             selected = 0;
@@ -84,6 +84,7 @@ handler = f"""        // Consume each shoulder event once, before any screen-spe
             return;
         }
 """
+handler = handler.replace("__TAB_COUNT__", str(tab_count))
 source = source.replace(anchor, handler + anchor, 1)
 if source.count("if (a == TAB_PREV || a == TAB_NEXT)") != 1:
     raise SystemExit("Expected exactly one shared L1/R1 handler")
