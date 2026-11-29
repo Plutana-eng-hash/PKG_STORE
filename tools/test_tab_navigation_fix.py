@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Regression tests for the source transformation that fixes L1/R1 navigation."""
+"""Regression tests for the source transformations that fix L1/R1 navigation."""
 import unittest
 
-from tab_navigation_fix import transform
+from tab_navigation_fix import transform, debounce_shoulder_input
 
 
 class TabNavigationPatchTests(unittest.TestCase):
@@ -35,7 +35,7 @@ class TabNavigationPatchTests(unittest.TestCase):
     }
 """
 
-    def test_unifies_three_handlers_and_runs_before_downloads(self):
+    def test_unifies_handlers_and_runs_before_downloads(self):
         result = transform(self.fixture(library=True))
         self.assertEqual(result.count("if (a == TAB_PREV || a == TAB_NEXT)"), 1)
         self.assertIn("constexpr int tabCount = 5;", result)
@@ -51,6 +51,18 @@ class TabNavigationPatchTests(unittest.TestCase):
     def test_refuses_source_without_legacy_handlers(self):
         with self.assertRaises(SystemExit):
             transform("void action(Action a) { if (tab == TAB_DOWNLOADS) return; }")
+
+    def test_shoulder_input_is_debounced(self):
+        source = """    for (const Binding& binding : bindings) {
+        if (pad_.pressed(binding.button)) {
+            ui.action(binding.action);
+        }
+    }"""
+        result = debounce_shoulder_input(source)
+        self.assertIn("lastShoulderAction", result)
+        self.assertIn("inputNow - lastShoulderAction < 250000", result)
+        self.assertIn("ui.action(binding.action);", result)
+        self.assertEqual(debounce_shoulder_input(result), result)
 
 
 if __name__ == "__main__":
