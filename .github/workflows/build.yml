@@ -61,10 +61,6 @@ jobs:
           python3 tools/peer_discovery_fix.py upstream
           python3 tools/tab_navigation_fix.py upstream
           python3 tools/game_action_menu.py upstream
-          echo '--- Generated modal block ---'
-          nl -ba upstream/src/ui/StoreView.cpp | sed -n '215,275p'
-          echo '--- Generated StoreState terminator ---'
-          nl -ba upstream/src/ui/StoreState.h | tail -n 12
           python3 tools/remove_favorites.py upstream
           python3 tools/limit_pkg_payload.py upstream
           echo '--- Generated StoreState.h ending ---'
