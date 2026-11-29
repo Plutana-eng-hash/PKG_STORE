@@ -17,7 +17,7 @@ def transform_state(source: str) -> str:
         source,
         "enum class DetailFocus { Version, Download, Media };",
         """enum class DetailFocus { Version, Download, Media };
-enum class GameMenuAction { Start, Details, Versions, Refresh, DeleteDownload, Close };""",
+enum class GameMenuAction { Start, Details, Versions, Performance, Refresh, DeleteDownload, Close };""",
         "game menu action enum",
     )
     source = replace_once(
@@ -49,11 +49,31 @@ enum class GameMenuAction { Start, Details, Versions, Refresh, DeleteDownload, C
         gameMenuActions.push_back(GameMenuAction::Details);
         const auto* group = currentGroup();
         if (group && group->size() > 1) gameMenuActions.push_back(GameMenuAction::Versions);
+        if (installedAppForCurrent() >= 0) gameMenuActions.push_back(GameMenuAction::Performance);
         gameMenuActions.push_back(GameMenuAction::Refresh);
         if (matchingDownload(*current()) >= 0) gameMenuActions.push_back(GameMenuAction::DeleteDownload);
         gameMenuActions.push_back(GameMenuAction::Close);
         gameActionChoice = 0;
         gameActionMenu = true;
+    }
+
+    int installedAppForCurrent() const
+    {
+        const Game* game = current();
+        if (!game) return -1;
+        std::string titleId;
+        const auto display = displayTitleIds.find(game->id);
+        if (display != displayTitleIds.end()) titleId = display->second;
+        if (titleId.empty()) {
+            const auto known = titleIds.find(game->id);
+            if (known != titleIds.end()) titleId = known->second;
+        }
+        if (titleId.empty()) return -1;
+        for (size_t i = 0; i < libraryApps.size(); ++i) {
+            if (libraryApps[i].kind != "PKG" && libraryApps[i].titleId == titleId)
+                return static_cast<int>(i);
+        }
+        return -1;
     }
 
     const char* gameMenuLabel(GameMenuAction action)
@@ -63,6 +83,7 @@ enum class GameMenuAction { Start, Details, Versions, Refresh, DeleteDownload, C
                 return matchingDownload(*current()) >= 0 ? "Open downloads" : "Start / download";
             case GameMenuAction::Details: return "View game details";
             case GameMenuAction::Versions: return "Choose game version";
+            case GameMenuAction::Performance: return "Performance preferences";
             case GameMenuAction::Refresh: return "Refresh game catalogue";
             case GameMenuAction::DeleteDownload: return "Delete downloaded files…";
             case GameMenuAction::Close: return "Close menu";
@@ -117,6 +138,17 @@ enum class GameMenuAction { Start, Details, Versions, Refresh, DeleteDownload, C
                     case GameMenuAction::Versions:
                         openGameDetails(true);
                         break;
+                    case GameMenuAction::Performance: {
+                        const int app = installedAppForCurrent();
+                        if (app >= 0) {
+                            tab = TAB_LIBRARY;
+                            librarySelected = app;
+                            libraryPerformanceChoice = 0;
+                            libraryPerformanceMenu = true;
+                            detail = false;
+                        }
+                        break;
+                    }
                     case GameMenuAction::Refresh:
                         refreshRequest = true;
                         notice = "Refreshing the catalogue.";
