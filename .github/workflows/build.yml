@@ -226,6 +226,22 @@ jobs:
             upstream/dist/PKG-Store-PS4.pkg
             upstream/dist/SHA256SUMS.txt
           if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+      - name: Download and verify uploaded PKG artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: PKG-Store-PS4
+          path: artifact-verification
+      - name: Verify artifact transfer and checksum
+        run: |
+          set -euo pipefail
+          cd artifact-verification
+          test -s PKG-Store-PS4.pkg
+          test -s SHA256SUMS.txt
+          test "$(dd if=PKG-Store-PS4.pkg bs=1 count=4 2>/dev/null | od -An -tx1 | tr -d ' \\n')" = "7f434e54"
+          sha256sum --check SHA256SUMS.txt
+          echo "Artifact transfer verified: $(stat -c '%s bytes' PKG-Store-PS4.pkg)"
       # Keep the verified package artifact even when a separate host regression
       # test catches an unrelated UI/state regression.
       - name: Run upstream host regression suite
