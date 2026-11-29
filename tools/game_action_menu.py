@@ -57,7 +57,7 @@ enum class GameMenuAction { Start, Details, Versions, Performance, Refresh, Dele
         gameActionMenu = true;
     }
 
-    int installedAppForCurrent() const
+    int installedAppForCurrent()
     {
         const Game* game = current();
         if (!game) return -1;
