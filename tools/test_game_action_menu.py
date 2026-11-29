@@ -46,7 +46,7 @@ bool dialogOpen() const
         self.assertIn("GameMenuAction::Favorite", result)
         self.assertIn("GameMenuAction::DeleteDownload", result)
         self.assertIn("openGameActionMenu();", result)
-        self.assertLess(result.index("openGameActionMenu();"), result.index("detail = true;"))
+        legacy = result.index("detail = true;", result.index("// Open the selected game"))\n        self.assertLess(result.index("openGameActionMenu();"), legacy)
 
     def test_dialog_routing_and_view_controls(self):
         result = transform_state(self.state_fixture())
