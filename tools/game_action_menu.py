@@ -97,10 +97,20 @@ enum class GameMenuAction { Start, Details, Versions, Favorite, DeleteDownload, 
                 const GameMenuAction choice = gameMenuActions[gameActionChoice];
                 gameActionMenu = false;
                 switch (choice) {
-                    case GameMenuAction::Start:
-                        if (!canDownloadVersion()) openGameDetails(false);
-                        else beginDownload();
+                    case GameMenuAction::Start: {
+                        const int queued = current() ? matchingDownload(*current()) : -1;
+                        if (queued >= 0) {
+                            tab = TAB_DOWNLOADS;
+                            detail = false;
+                            jobSelected = queued;
+                            dirty = true;
+                        } else if (!canDownloadVersion()) {
+                            openGameDetails(false);
+                        } else {
+                            beginDownload();
+                        }
                         break;
+                    }
                     case GameMenuAction::Details:
                         openGameDetails(false);
                         break;
