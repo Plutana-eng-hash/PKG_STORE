@@ -80,26 +80,46 @@ rep("src/app/Application.cpp",
     }""",
 """    if (ui.enqueueRequest) {
         ui.enqueueRequest = false;
-        int queued = 0;
-        std::string lastError;
-        std::vector<int> ordered;
-        if (ui.sourceMainIndex >= 0 && ui.sourceSelectedItems.count(ui.sourceMainIndex))
-            ordered.push_back(ui.sourceMainIndex);
-        for (int index : ui.sourceSelectedItems)
-            if (index != ui.sourceMainIndex) ordered.push_back(index);
-        for (int index : ordered) {
-            if (index < 0 || index >= int(ui.sources.size())) continue;
-            std::string reason;
-            if (downloads_->enqueue(ui.downloadGame, ui.sources[index], reason)) ++queued;
-            else lastError = reason;
-        }
-        if (queued > 0) {
-            ui.notice = queued == 1 ? "1 selected package added to Downloads." :
-                std::to_string(queued) + " selected packages added to Downloads.";
-            ui.sourcePicker = false;
+        if (!downloadsReady_) {
+            ui.sourceError = "Download service is not ready. Wait a moment and press Download selected again.";
+            ui.notice = ui.sourceError;
+        } else if (ui.sourceSelectedItems.empty()) {
+            ui.notice = "Select at least one package with Cross before downloading.";
         } else {
-            ui.notice = ui.sourceSelectedItems.empty() ? "Select at least one package first." :
-                (lastError.empty() ? "Could not add the selected packages." : lastError);
+            int queued = 0;
+            std::string lastError;
+            std::set<int> accepted;
+            std::vector<int> ordered;
+            if (ui.sourceMainIndex >= 0 && ui.sourceSelectedItems.count(ui.sourceMainIndex))
+                ordered.push_back(ui.sourceMainIndex);
+            for (int index : ui.sourceSelectedItems)
+                if (index != ui.sourceMainIndex) ordered.push_back(index);
+            for (int index : ordered) {
+                if (index < 0 || index >= int(ui.sources.size())) continue;
+                std::string reason;
+                if (downloads_->enqueue(ui.downloadGame, ui.sources[index], reason)) {
+                    ++queued;
+                    accepted.insert(index);
+                } else if (lastError.empty()) {
+                    lastError = reason;
+                }
+            }
+            for (int index : accepted) ui.sourceSelectedItems.erase(index);
+            if (accepted.count(ui.sourceMainIndex)) {
+                ui.sourceMainIndex = ui.sourceSelectedItems.empty() ? -1 : *ui.sourceSelectedItems.begin();
+            }
+            if (queued > 0 && ui.sourceSelectedItems.empty()) {
+                ui.notice = queued == 1 ? "1 selected package added to Downloads." :
+                    std::to_string(queued) + " selected packages added to Downloads.";
+                ui.sourcePicker = false;
+                ui.sourceError.clear();
+            } else if (queued > 0) {
+                ui.notice = std::to_string(queued) + " added. Some selections need attention: " + lastError;
+                ui.sourceError = lastError;
+            } else {
+                ui.sourceError = lastError.empty() ? "No selected packages could be queued." : lastError;
+                ui.notice = ui.sourceError;
+            }
         }
     }""",
 "enqueue all selected packages")
