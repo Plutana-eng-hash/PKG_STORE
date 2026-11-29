@@ -32,7 +32,7 @@ jobs:
     name: PS4 installable package
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         name: Checkout PKG-Store build scripts
       - name: Test PS4 L1/R1 tab navigation patch
         run: python3 tools/test_tab_navigation_fix.py
@@ -72,7 +72,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends clang lld llvm make nasm python3 python3-pil zip
       - name: Install .NET SDK for the current OpenOrbis package builder
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
       - name: Build a stream-based Linux PkgTool.Core
@@ -168,7 +168,7 @@ jobs:
         run: python3 tools/build_icons.py
       - name: Cache OpenOrbis toolchain
         id: toolchain-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/openorbis
           key: openorbis-${{ env.OPENORBIS_VERSION }}
@@ -219,7 +219,8 @@ jobs:
           PY
           (cd dist && sha256sum PKG-Store-PS4.pkg | tee SHA256SUMS.txt)
       - name: Upload single PKG artifact
-        uses: actions/upload-artifact@v4
+        id: upload-pkg
+        uses: actions/upload-artifact@v7
         with:
           name: PKG-Store-PS4
           path: |
@@ -229,10 +230,11 @@ jobs:
           retention-days: 30
           compression-level: 0
       - name: Download and verify uploaded PKG artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
-          name: PKG-Store-PS4
+          artifact-ids: ${{ steps.upload-pkg.outputs.artifact-id }}
           path: artifact-verification
+          merge-multiple: true
       - name: Verify artifact transfer and checksum
         run: |
           set -euo pipefail
@@ -244,6 +246,24 @@ jobs:
           echo "Artifact transfer verified: $(stat -c '%s bytes' PKG-Store-PS4.pkg)"
       # Keep the verified package artifact even when a separate host regression
       # test catches an unrelated UI/state regression.
+      - name: Align catalogue regression with the explicit game options menu
+        working-directory: upstream
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("tests/test_catalog.cpp")
+          source = path.read_text(encoding="utf-8")
+          old = """        g.action(CONFIRM);
+                  assert(g.detail && g.variantSelected == 0 && !g.canDownloadVersion());"""
+          new = """        g.action(CONFIRM);
+                  assert(g.gameActionMenu && !g.detail);
+                  g.action(DOWN); // Details follows Start / download when no completed job exists.
+                  g.action(CONFIRM);
+                  assert(g.detail && g.variantSelected == 0 && !g.canDownloadVersion());"""
+          if source.count(old) != 1:
+              raise SystemExit("Expected exactly one legacy direct-details assertion in test_catalog.cpp")
+          path.write_text(source.replace(old, new, 1), encoding="utf-8")
+          PY
       - name: Run upstream host regression suite
         working-directory: upstream
         run: mkdir -p build && make test HOST_CC=clang HOST_CXX=clang++
