@@ -55,7 +55,7 @@ enum class GameMenuAction { Start, Details, Versions, Favorite, DeleteDownload, 
         gameActionMenu = true;
     }
 
-    const char* gameMenuLabel(GameMenuAction action) const
+    const char* gameMenuLabel(GameMenuAction action)
     {
         switch (action) {
             case GameMenuAction::Start:
@@ -126,6 +126,27 @@ enum class GameMenuAction { Start, Details, Versions, Favorite, DeleteDownload, 
             return;
         }"""
     source = replace_once(source, anchor, addition, "action menu controller handler")
+    source = replace_once(
+        source,
+        """        // Open the selected game before any tab-specific input branches can consume Cross.
+        if (a == CONFIRM && !dialogOpen() && tab != TAB_DOWNLOADS && tab != TAB_LIBRARY &&
+            !detail && current()) {
+            detail = true;
+            variantSelected = 0;
+            versionConfirmed = false;
+            const auto* group = currentGroup();
+            detailFocus = group && group->size() > 1 ? DetailFocus::Version : DetailFocus::Download;
+            if (const auto* game = current()) setGameMedia(game->id, 0, "");
+            return;
+        }""",
+        """        // X opens the game's action sheet; details/downloads are explicit menu actions.
+        if (a == CONFIRM && !dialogOpen() && tab != TAB_DOWNLOADS && tab != TAB_LIBRARY &&
+            !detail && current()) {
+            openGameActionMenu();
+            return;
+        }""",
+        "replace direct detail launch with game action menu",
+    )
     return source
 
 
