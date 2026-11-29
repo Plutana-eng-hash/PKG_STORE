@@ -81,9 +81,6 @@ def transform(source: str) -> str:
     if not anchors:
         raise SystemExit("Could not locate the first Library/Downloads screen branch")
     anchor = min(anchors)
-    has_library = bool(re.search(r"\bTAB_LIBRARY\s*(?:=|,)", source))
-    tab_count = 5 if has_library else 4
-
     handler = f"""        // Process shoulder buttons before any screen-specific branch can return.
         // L1/R1 always traverse the same tab order and wrap at both ends.
         if (a == TAB_PREV || a == TAB_NEXT) {{
