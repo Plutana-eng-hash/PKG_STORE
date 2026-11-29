@@ -15,17 +15,7 @@ def replace(rel, old, new, label):
 
 # Preserve the upstream detail-focus and version-selection state machine unchanged.
 
-# Entering Library performs a real scan instead of presenting an empty,
-# never-populated list until the user discovers the L3 refresh shortcut.
-replace(
-    "src/ui/StoreState.h",
-    """            if (tab <= TAB_RECENT) filter();
-            return;""",
-    """            if (tab <= TAB_RECENT) filter();
-            if (tab == TAB_LIBRARY) scanInstalledApps();
-            return;""",
-    "scan Library automatically when opened"
-)
+# Library scanning is performed by the shared tab-navigation handler.
 
 # PS4 app metadata can live in more than one appmeta mount. Resolve the actual
 # icon0.png for each title, rather than using a shared title-ID cache key.
