@@ -231,7 +231,6 @@ def transform_view(source: str) -> str:
                        tr(label), kFontBody, i == s.gameActionChoice);
             }
             dialogHints(frame, {{{Key::Cross}, tr("Select")}, {{Key::Circle}, tr("Back")}});
-        }
         } else if (s.trailerOpen) {
             drawTrailer(s, trailerStatus, trailerProgress);
         }""",
