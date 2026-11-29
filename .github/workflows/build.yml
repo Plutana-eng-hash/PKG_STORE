@@ -254,12 +254,12 @@ jobs:
           path = Path("tests/test_catalog.cpp")
           source = path.read_text(encoding="utf-8")
           old = """        g.action(CONFIRM);
-        assert(g.detail && g.variantSelected == 0 && !g.canDownloadVersion());"""
+                  assert(g.detail && g.variantSelected == 0 && !g.canDownloadVersion());"""
           new = """        g.action(CONFIRM);
-        assert(g.gameActionMenu && !g.detail);
-        g.action(DOWN); // Details follows Start / download when no completed job exists.
-        g.action(CONFIRM);
-        assert(g.detail && g.variantSelected == 0 && !g.canDownloadVersion());"""
+                  assert(g.gameActionMenu && !g.detail);
+                  g.action(DOWN); // Details follows Start / download when no completed job exists.
+                  g.action(CONFIRM);
+                  assert(g.detail && g.variantSelected == 0 && !g.canDownloadVersion());"""
           if source.count(old) != 1:
               raise SystemExit("Expected exactly one legacy direct-details assertion in test_catalog.cpp")
           path.write_text(source.replace(old, new, 1), encoding="utf-8")
