@@ -87,7 +87,9 @@ def transform(source: str) -> str:
     handler = f"""        // Process shoulder buttons before any screen-specific branch can return.
         // L1/R1 always traverse the same tab order and wrap at both ends.
         if (a == TAB_PREV || a == TAB_NEXT) {{
-            // Derive the wrap count from the final enum so later build patches\n            // that remove or add tabs cannot leave navigation out of sync.\n            constexpr int tabCount = static_cast<int>(TAB_LIBRARY) + 1;
+            // Derive the wrap count from the final enum so later build patches
+            // that remove or add tabs cannot leave navigation out of sync.
+            constexpr int tabCount = static_cast<int>(TAB_LIBRARY) + 1;
             tab = (tab + (a == TAB_NEXT ? 1 : tabCount - 1)) % tabCount;
             selected = 0;
             jobSelected = 0;
