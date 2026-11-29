@@ -44,6 +44,7 @@ bool dialogOpen() const
         self.assertIn("GameMenuAction::Start", result)
         self.assertIn("GameMenuAction::Details", result)
         self.assertIn("GameMenuAction::Versions", result)
+        self.assertIn("GameMenuAction::Performance", result)
         self.assertIn("GameMenuAction::Refresh", result)
         self.assertIn("GameMenuAction::DeleteDownload", result)
         self.assertIn("openGameActionMenu();", result)
