@@ -17,7 +17,7 @@ def transform_state(source: str) -> str:
         source,
         "enum class DetailFocus { Version, Download, Media };",
         """enum class DetailFocus { Version, Download, Media };
-enum class GameMenuAction { Start, Details, Versions, Performance, Refresh, DeleteDownload, Close };""",
+enum class GameMenuAction { Start, Install, Details, Versions, Performance, Refresh, DeleteDownload, Close };""",
         "game menu action enum",
     )
     source = replace_once(
@@ -46,6 +46,10 @@ enum class GameMenuAction { Start, Details, Versions, Performance, Refresh, Dele
         gameMenuActions.clear();
         if (!current()) return;
         gameMenuActions.push_back(GameMenuAction::Start);
+        const int queued = matchingDownload(*current());
+        if (queued >= 0 && queued < static_cast<int>(jobs.size()) &&
+            jobs[queued].state == DownloadState::Complete)
+            gameMenuActions.push_back(GameMenuAction::Install);
         gameMenuActions.push_back(GameMenuAction::Details);
         const auto* group = currentGroup();
         if (group && group->size() > 1) gameMenuActions.push_back(GameMenuAction::Versions);
@@ -81,6 +85,7 @@ enum class GameMenuAction { Start, Details, Versions, Performance, Refresh, Dele
         switch (action) {
             case GameMenuAction::Start:
                 return matchingDownload(*current()) >= 0 ? "Open downloads" : "Start / download";
+            case GameMenuAction::Install: return "Install downloaded packages";
             case GameMenuAction::Details: return "View game details";
             case GameMenuAction::Versions: return "Choose game version";
             case GameMenuAction::Performance: return "Performance preferences";
@@ -129,6 +134,21 @@ enum class GameMenuAction { Start, Details, Versions, Performance, Refresh, Dele
                             openGameDetails(false);
                         } else {
                             beginDownload();
+                        }
+                        break;
+                    }
+                    case GameMenuAction::Install: {
+                        const int index = current() ? matchingDownload(*current()) : -1;
+                        if (index >= 0 && index < static_cast<int>(jobs.size()) &&
+                            jobs[index].state == DownloadState::Complete) {
+                            const auto& job = jobs[index];
+                            installJob = job.id;
+                            installPath = validDownloadDir(data, installJob, job.outputDir) ? job.outputDir
+                                                                                              : defaultDownloadDir(data, installJob);
+                            installSelected = 0;
+                            packages.clear();
+                            installPicker = installLoading = installScanRequest = true;
+                            installError.clear();
                         }
                         break;
                     }
