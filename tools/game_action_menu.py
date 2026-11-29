@@ -189,8 +189,8 @@ def transform_view(source: str) -> str:
     )
     source = replace_once(
         source,
-        "{ { { Key::Cross }, tr(\\"Details\\") },",
-        "{ { { Key::Cross }, tr(\\"Game options\\") },",
+        '{ { { Key::Cross }, tr("Details") },',
+        '{ { { Key::Cross }, tr("Game options") },',
         "catalogue X hint",
     )
     return source
