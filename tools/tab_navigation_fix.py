@@ -115,13 +115,17 @@ def debounce_shoulder_input(source: str) -> str:
     new = """    // A noisy controller connection can briefly report L1/R1 released and
     // pressed again. Suppress that duplicate edge so one physical press moves
     // exactly one tab. This does not affect d-pad repeat or face-button input.
-    static uint64_t lastShoulderAction = 0;
+    static uint64_t lastPrevAction = 0;
+    static uint64_t lastNextAction = 0;
     const uint64_t inputNow = sceKernelGetProcessTime();
     for (const Binding& binding : bindings) {
         if (!pad_.pressed(binding.button)) continue;
-        if (binding.action == TAB_PREV || binding.action == TAB_NEXT) {
-            if (lastShoulderAction && inputNow - lastShoulderAction < 250000) continue;
-            lastShoulderAction = inputNow;
+        if (binding.action == TAB_PREV) {
+            if (lastPrevAction && inputNow - lastPrevAction < 250000) continue;
+            lastPrevAction = inputNow;
+        } else if (binding.action == TAB_NEXT) {
+            if (lastNextAction && inputNow - lastNextAction < 250000) continue;
+            lastNextAction = inputNow;
         }
         ui.action(binding.action);
     }"""
