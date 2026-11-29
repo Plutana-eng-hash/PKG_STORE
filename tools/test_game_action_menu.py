@@ -59,6 +59,8 @@ bool dialogOpen() const
         view = transform_view(self.view_fixture())
         self.assertIn("s.gameActionMenu ? 16384u", view)
         self.assertIn("GAME OPTIONS", view)
+        self.assertIn("} else if (s.trailerOpen) {", view)
+        self.assertNotIn("        }\\n        } else if (s.trailerOpen)", view)
         self.assertIn("Game options", view)
 
     def test_build_patch_does_not_duplicate_store_state_closer(self):
