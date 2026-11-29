@@ -146,8 +146,8 @@ jobs:
           # Rename the two private implementation types that trigger CS8981.
           for path in root.rglob("*.cs"):
               source = path.read_text(encoding="utf-8-sig")
-              updated = re.sub(r"\\bstorage\\b", "Storage", source)
-              updated = re.sub(r"\\binode\\b", "Inode", updated)
+              updated = re.sub(r"\bstorage\b", "Storage", source)
+              updated = re.sub(r"\binode\b", "Inode", updated)
               if updated != source:
                   path.write_text(updated, encoding="utf-8")
           PY
