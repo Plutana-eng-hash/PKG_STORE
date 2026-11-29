@@ -60,7 +60,7 @@ for match in reversed(matches):
 enum = re.search(r"enum\s+Tab\s*\{([^}]*)\}", source, re.S)
 if not enum: raise SystemExit("Could not find top-level Tab enum")
 tabs = re.findall(r"\b(TAB_[A-Z0-9_]+)\s*(?:=\s*\d+)?", enum.group(1))
-tabs = [name for name in tabs if name != "TAB_FAVORITES"]
+tabs = [name for name in tabs if name not in ("TAB_FAVORITES", "TAB_COUNT")]
 tab_count = len(tabs)
 if tab_count != 4:
     raise SystemExit(f"Expected four visible tabs after Favorites removal, found {tab_count}: {tabs}")
