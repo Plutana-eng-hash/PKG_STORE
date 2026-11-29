@@ -142,7 +142,7 @@ jobs:
           old = "return rsa.DecryptValue(eekpfs);"
           if old not in source:
               raise SystemExit("Could not locate obsolete RSA.DecryptValue call")
-          crypto.write_text(source.replace(old, "return rsa.Decrypt(eekpfs, false);", 1), encoding="utf-8")
+          crypto.write_text(source.replace(old, "return rsa.Decrypt(eekpfs, RSAEncryptionPadding.Pkcs1);", 1), encoding="utf-8")
           # Rename the two private implementation types that trigger CS8981.
           for path in root.rglob("*.cs"):
               source = path.read_text(encoding="utf-8-sig")
