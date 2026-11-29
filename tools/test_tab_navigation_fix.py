@@ -38,14 +38,14 @@ class TabNavigationPatchTests(unittest.TestCase):
     def test_unifies_handlers_and_runs_before_downloads(self):
         result = transform(self.fixture(library=True))
         self.assertEqual(result.count("if (a == TAB_PREV || a == TAB_NEXT)"), 1)
-        self.assertIn("constexpr int tabCount = 5;", result)
+        self.assertIn("constexpr int tabCount = static_cast<int>(TAB_LIBRARY) + 1;", result)
         self.assertLess(result.index("if (a == TAB_PREV || a == TAB_NEXT)"),
                         result.index("if (tab == TAB_DOWNLOADS)"))
         self.assertIn("detail = false;", result)
 
     def test_four_tab_layout(self):
         result = transform(self.fixture(library=False))
-        self.assertIn("constexpr int tabCount = 4;", result)
+        self.assertIn("constexpr int tabCount = static_cast<int>(TAB_LIBRARY) + 1;", result)
         self.assertEqual(result.count("if (a == TAB_PREV || a == TAB_NEXT)"), 1)
 
     def test_refuses_source_without_legacy_handlers(self):
