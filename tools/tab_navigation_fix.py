@@ -129,10 +129,10 @@ def debounce_shoulder_input(source: str) -> str:
         }
         ui.action(binding.action);
     }"""
-    if old not in source:
-        raise SystemExit("Could not locate controller binding loop; refusing to patch input handling")
     if "lastPrevAction" in source and "lastNextAction" in source:
         return source
+    if old not in source:
+        raise SystemExit("Could not locate controller binding loop; refusing to patch input handling")
     return source.replace(old, new, 1)
 
 
