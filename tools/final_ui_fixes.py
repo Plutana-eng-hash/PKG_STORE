@@ -48,7 +48,7 @@ replace(
 # icon0.png for each title, rather than using a shared title-ID cache key.
 replace(
     "src/ui/StoreState.h",
-    """                app.kind="APP"; app.appPath=path; app.iconPath="/user/appmeta/"+id+"/icon0.png";
+    """                app.kind=(std::string(root).find("/system")==0 ? "SYSTEM" : "APP"); app.appPath=path; app.iconPath="/user/appmeta/"+id+"/icon0.png";
                 if(access(app.iconPath.c_str(),R_OK)!=0)app.iconPath=path+"/sce_sys/icon0.png";""",
     """                app.kind="APP"; app.appPath=path;
                 const std::string iconCandidates[] = {
