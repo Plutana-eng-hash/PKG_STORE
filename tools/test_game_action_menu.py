@@ -62,6 +62,7 @@ bool dialogOpen() const
         self.assertIn("220.0f + count * 54.0f", view)
         self.assertIn("i) * 46.0f", view)
         self.assertIn("} else if (s.trailerOpen) {", view)
+        self.assertEqual(view.count("drawTrailer(s, trailerStatus, trailerProgress);"), 1)
         self.assertNotIn("        }\n        } else if (s.trailerOpen)", view)
         self.assertIn("Game options", view)
 
