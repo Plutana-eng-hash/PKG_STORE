@@ -173,10 +173,10 @@ rep("src/ui/StoreView.cpp",
         r_.text(s.updateVersion.empty() ? "Not available" : s.updateVersion, x, frame.y + 300, 34, kAccentBright);
         r_.textLines(s.updateStatus, x, frame.y + 370, kFontBody, kText, width, 3);
         if (s.updateAvailable) {
-            r_.textLines("A newer PKG-Store package is attached to the latest approved GitHub Release.", x, frame.y + 470, kFontSmall, kMuted, width, 3);
+            r_.textLines("The verified package will be saved to /data/pkg for GoldHEN Package Installer.", x, frame.y + 470, kFontSmall, kMuted, width, 3);
             r_.textLines(s.updateAssetURL, x, frame.y + 550, kFontSmall, kAccentBright, width, 3);
         }
-        dialogHints(frame, {{{Key::Cross}, tr(s.updateAvailable ? "Install update" : "Check for update")}, {{Key::Circle}, tr("Back")}});
+        dialogHints(frame, {{{Key::Cross}, tr(s.updateAvailable ? "Download to GoldHEN" : "Check for update")}, {{Key::Circle}, tr("Back")}});
         return;
     }
     const char* gridLabel = s.gridSize == 0 ? "Compact · 6 columns" : s.gridSize == 2 ? "Large covers · 4 columns" : "Balanced · 5 columns";
