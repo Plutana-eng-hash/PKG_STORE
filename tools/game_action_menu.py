@@ -220,14 +220,14 @@ def transform_view(source: str) -> str:
         "        } else if (s.trailerOpen) {",
         """        } else if (s.gameActionMenu && s.current()) {
             const int count = static_cast<int>(s.gameMenuActions.size());
-            const Rect frame = dialog(1040, 260.0f + count * 68.0f, "GAME OPTIONS");
+            const Rect frame = dialog(1040, 220.0f + count * 54.0f, "GAME OPTIONS");
             const float x = frame.x + 56.0f;
             const float width = frame.w - 112.0f;
             r_.textFit(textOf(s, *s.current()).title, x, frame.y + 124.0f, kFontBody, kAccentBright, width);
             for (int i = 0; i < count; ++i) {
                 const auto action = s.gameMenuActions[i];
                 const char* label = s.gameMenuLabel(action);
-                option(box(x, frame.y + 158.0f + static_cast<float>(i) * 62.0f, width, 54.0f),
+                option(box(x, frame.y + 160.0f + static_cast<float>(i) * 46.0f, width, 42.0f),
                        tr(label), kFontBody, i == s.gameActionChoice);
             }
             dialogHints(frame, {{{Key::Cross}, tr("Select")}, {{Key::Circle}, tr("Back")}});
