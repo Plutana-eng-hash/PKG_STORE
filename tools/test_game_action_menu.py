@@ -43,6 +43,7 @@ bool dialogOpen() const
     def test_x_opens_menu_not_detail_page(self):
         result = transform_state(self.state_fixture())
         self.assertIn("GameMenuAction::Start", result)
+        self.assertIn("GameMenuAction::Install", result)
         self.assertIn("GameMenuAction::Details", result)
         self.assertIn("GameMenuAction::Versions", result)
         self.assertIn("GameMenuAction::Performance", result)
