@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Regression tests for the PS4 game action-sheet source patch."""
 import unittest
+from pathlib import Path
 from game_action_menu import transform_state, transform_view
 
 
@@ -58,6 +59,10 @@ bool dialogOpen() const
         self.assertIn("s.gameActionMenu ? 16384u", view)
         self.assertIn("GAME OPTIONS", view)
         self.assertIn("Game options", view)
+
+    def test_build_patch_does_not_duplicate_store_state_closer(self):
+        patch = Path(__file__).with_name("remove_favorites.py").read_text(encoding="utf-8")
+        self.assertIn('if state_lines[previous].strip() != "};":', patch)
 
     def test_missing_anchor_fails_closed(self):
         with self.assertRaises(SystemExit):
