@@ -59,6 +59,8 @@ bool dialogOpen() const
         view = transform_view(self.view_fixture())
         self.assertIn("s.gameActionMenu ? 16384u", view)
         self.assertIn("GAME OPTIONS", view)
+        self.assertIn("220.0f + count * 54.0f", view)
+        self.assertIn("i) * 46.0f", view)
         self.assertIn("} else if (s.trailerOpen) {", view)
         self.assertNotIn("        }\n        } else if (s.trailerOpen)", view)
         self.assertIn("Game options", view)
