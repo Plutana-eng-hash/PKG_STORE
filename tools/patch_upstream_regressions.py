@@ -26,7 +26,7 @@ swarm = root / "tests/test_torrent_swarm.py"
 source = swarm.read_text(encoding="utf-8").replace("\r\n", "\n")
 swarm_pattern = re.compile(
     r"(?m)^[ \t]*s = socket\.create_connection\(\('127\.0\.0\.1', port\), timeout=40\)\n"
-    r"[ \t]*s\.sendall\(b'\\\\x13BitTorrent protocol' \+ b'\\\\x00' \* 8 \+ IHASH \+ os\.urandom\(20\)\)\n"
+    r"[ \t]*s\.sendall\(b'\\x13BitTorrent protocol' \+ b'\\\\x00' \* 8 \+ IHASH \+ os\.urandom\(20\)\)\n"
     r"[ \t]*hs = exact\(s, 68\)\n"
     r"[ \t]*if hs\[28:48\] == IHASH: serve_pieces\(s, \{\}, stats\)"
 )
