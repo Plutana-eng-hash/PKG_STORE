@@ -34,6 +34,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         name: Checkout PKG-Store build scripts
+      - name: Test PS4 L1/R1 tab navigation patch
+        run: python3 tools/test_tab_navigation_fix.py
       - name: Checkout pinned PS4 source and apply branding
         env:
           STORE_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && inputs.release_tag || github.ref_type == 'tag' && github.ref_name || 'v0.1.4' }}
