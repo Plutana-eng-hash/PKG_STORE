@@ -44,7 +44,7 @@ bool dialogOpen() const
         self.assertIn("GameMenuAction::Start", result)
         self.assertIn("GameMenuAction::Details", result)
         self.assertIn("GameMenuAction::Versions", result)
-        self.assertIn("GameMenuAction::Favorite", result)
+        self.assertIn("GameMenuAction::Refresh", result)
         self.assertIn("GameMenuAction::DeleteDownload", result)
         self.assertIn("openGameActionMenu();", result)
         legacy = result.index("detail = true;", result.index("// Open the selected game"))
