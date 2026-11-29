@@ -83,10 +83,17 @@ rep("src/app/Application.cpp",
         int queued = 0;
         std::string lastError;
         std::vector<int> ordered;
-        if (ui.sourceMainIndex >= 0 && ui.sourceSelectedItems.count(ui.sourceMainIndex))
-            ordered.push_back(ui.sourceMainIndex);
-        for (int index : ui.sourceSelectedItems)
-            if (index != ui.sourceMainIndex) ordered.push_back(index);
+        // Triangle must still queue the highlighted package if selection state
+        // was not populated (for example after a stale picker snapshot).
+        std::set<int> selected = ui.sourceSelectedItems;
+        if (selected.empty() && ui.sourceSelected >= 0 &&
+            ui.sourceSelected < int(ui.sources.size()))
+            selected.insert(ui.sourceSelected);
+        const int mainIndex = selected.count(ui.sourceMainIndex) ? ui.sourceMainIndex :
+                              (selected.empty() ? -1 : *selected.begin());
+        if (mainIndex >= 0) ordered.push_back(mainIndex);
+        for (int index : selected)
+            if (index != mainIndex) ordered.push_back(index);
         for (int index : ordered) {
             if (index < 0 || index >= int(ui.sources.size())) continue;
             std::string reason;
