@@ -17,7 +17,7 @@ def transform_state(source: str) -> str:
         source,
         "enum class DetailFocus { Version, Download, Media };",
         """enum class DetailFocus { Version, Download, Media };
-enum class GameMenuAction { Start, Details, Versions, Favorite, DeleteDownload, Close };""",
+enum class GameMenuAction { Start, Details, Versions, Refresh, DeleteDownload, Close };""",
         "game menu action enum",
     )
     source = replace_once(
@@ -49,7 +49,7 @@ enum class GameMenuAction { Start, Details, Versions, Favorite, DeleteDownload, 
         gameMenuActions.push_back(GameMenuAction::Details);
         const auto* group = currentGroup();
         if (group && group->size() > 1) gameMenuActions.push_back(GameMenuAction::Versions);
-        gameMenuActions.push_back(GameMenuAction::Favorite);
+        gameMenuActions.push_back(GameMenuAction::Refresh);
         if (matchingDownload(*current()) >= 0) gameMenuActions.push_back(GameMenuAction::DeleteDownload);
         gameMenuActions.push_back(GameMenuAction::Close);
         gameActionChoice = 0;
@@ -63,8 +63,7 @@ enum class GameMenuAction { Start, Details, Versions, Favorite, DeleteDownload, 
                 return matchingDownload(*current()) >= 0 ? "Open downloads" : "Start / download";
             case GameMenuAction::Details: return "View game details";
             case GameMenuAction::Versions: return "Choose game version";
-            case GameMenuAction::Favorite:
-                return currentGroup() && favoriteGroup(*currentGroup()) ? "Remove from favorites" : "Add to favorites";
+            case GameMenuAction::Refresh: return "Refresh game catalogue";
             case GameMenuAction::DeleteDownload: return "Delete downloaded files…";
             case GameMenuAction::Close: return "Close menu";
         }
@@ -118,8 +117,9 @@ enum class GameMenuAction { Start, Details, Versions, Favorite, DeleteDownload, 
                     case GameMenuAction::Versions:
                         openGameDetails(true);
                         break;
-                    case GameMenuAction::Favorite:
-                        favorite();
+                    case GameMenuAction::Refresh:
+                        refreshRequest = true;
+                        notice = "Refreshing the catalogue.";
                         break;
                     case GameMenuAction::DeleteDownload: {
                         const int index = current() ? matchingDownload(*current()) : -1;
