@@ -6,11 +6,8 @@ from tab_navigation_fix import transform, debounce_shoulder_input
 
 
 class TabNavigationPatchTests(unittest.TestCase):
-    def fixture(self, library=False):
-        tabs = "enum Tab { TAB_ALL=0, TAB_FAVORITES=1, TAB_RECENT=2, TAB_DOWNLOADS=3"
-        if library:
-            tabs += ", TAB_LIBRARY=4"
-        tabs += " };"
+    def fixture(self):
+        tabs = "enum Tab { TAB_ALL=0, TAB_FAVORITES=1, TAB_RECENT=2, TAB_DOWNLOADS=3, TAB_LIBRARY=4 }; "
         return tabs + """
     void action(Action a) {
         if (dialogOpen()) return;
@@ -36,7 +33,7 @@ class TabNavigationPatchTests(unittest.TestCase):
 """
 
     def test_unifies_handlers_and_runs_before_downloads(self):
-        result = transform(self.fixture(library=True))
+        result = transform(self.fixture())
         self.assertEqual(result.count("if (a == TAB_PREV || a == TAB_NEXT)"), 1)
         self.assertIn("constexpr int tabCount = static_cast<int>(TAB_LIBRARY) + 1;", result)
         self.assertLess(result.index("if (a == TAB_PREV || a == TAB_NEXT)"),
@@ -44,7 +41,7 @@ class TabNavigationPatchTests(unittest.TestCase):
         self.assertIn("detail = false;", result)
 
     def test_four_tab_layout(self):
-        result = transform(self.fixture(library=False))
+        result = transform(self.fixture())
         self.assertIn("constexpr int tabCount = static_cast<int>(TAB_LIBRARY) + 1;", result)
         self.assertEqual(result.count("if (a == TAB_PREV || a == TAB_NEXT)"), 1)
 
