@@ -140,7 +140,7 @@ enum class GameMenuAction { Start, Details, Versions, Favorite, DeleteDownload, 
     # Intercept the original direct-detail shortcut before it executes. Keep the
     # legacy block unreachable as a safe fallback for source variants.
     direct = re.search(
-        r"(?m)^[ \\t]*if\\s*\\(\\s*a\\s*==\\s*CONFIRM\\s*&&\\s*!dialogOpen\\(\\)\\s*&&\\s*tab\\s*!=\\s*TAB_DOWNLOADS",
+        r"(?m)^[ \t]*if\s*\(\s*a\s*==\s*CONFIRM\s*&&\s*!dialogOpen\(\)\s*&&\s*tab\s*!=\s*TAB_DOWNLOADS",
         source,
     )
     if not direct:
