@@ -19,6 +19,7 @@ on:
         default: ""
 
 permissions:
+  actions: read
   contents: write
 
 env:
@@ -230,11 +231,31 @@ jobs:
           retention-days: 30
           compression-level: 0
       - name: Download and verify uploaded PKG artifact
-        uses: actions/download-artifact@v8
-        with:
-          artifact-ids: ${{ steps.upload-pkg.outputs.artifact-id }}
-          path: artifact-verification
-          merge-multiple: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload-pkg.outputs.artifact-id }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifact-verification
+          archive="$RUNNER_TEMP/pkg-store-artifact.zip"
+          downloaded=false
+          for attempt in 1 2 3 4 5 6 7 8; do
+            if curl -fsSL \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer $GITHUB_TOKEN" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" \
+              -o "$archive" && unzip -tq "$archive" >/dev/null 2>&1; then
+              downloaded=true
+              break
+            fi
+            rm -f "$archive"
+            echo "Artifact is not visible yet (attempt $attempt/8); retrying."
+            sleep 2
+          done
+          test "$downloaded" = true
+          unzip -q "$archive" -d artifact-verification
+          rm -f "$archive"
       - name: Verify artifact transfer and checksum
         run: |
           set -euo pipefail
