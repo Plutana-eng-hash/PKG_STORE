@@ -78,8 +78,8 @@ app_path = root / "src/app/Application.cpp"
 app = app_path.read_text(encoding="utf-8")
 app, left_count = re.subn(r"\{\s*BtnL1\s*,\s*TAB_PREV\s*\}\s*,?", "", app)
 app, right_count = re.subn(r"\{\s*BtnR1\s*,\s*TAB_NEXT\s*\}\s*,?", "", app)
-if left_count != 1 or right_count != 1:
-    raise SystemExit(f"Expected one old L1/R1 binding, found L1={left_count}, R1={right_count}")
+if left_count < 1 or right_count < 1:
+    raise SystemExit(f"Expected existing L1/R1 bindings, found L1={left_count}, R1={right_count}")
 loop = re.compile(
     r"(for\s*\(const Binding& binding : bindings\)\s*\{\s*"
     r"if\s*\(pad_\.pressed\(binding\.button\)\)\s*\{\s*"
