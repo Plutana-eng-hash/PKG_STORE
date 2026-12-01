@@ -36,7 +36,7 @@ jobs:
         name: Checkout PKG-Store build scripts
       - name: Checkout pinned PS4 source and apply branding
         env:
-          STORE_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && inputs.release_tag || github.ref_type == 'tag' && github.ref_name || 'v0.1.4' }}
+          STORE_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && inputs.release_tag || github.ref_type == 'tag' && github.ref_name || 'v0.1.5' }}
         run: |
           git clone --filter=blob:none "$UPSTREAM_REPOSITORY" upstream
           git -C upstream checkout --detach "$UPSTREAM_REVISION"
@@ -48,6 +48,7 @@ jobs:
           python3 tools/profile_game.py upstream
           python3 tools/library_cards_performance.py upstream
           python3 tools/install_batch_library_art.py upstream
+          python3 tools/library_download_install.py upstream
           python3 tools/overlay_layout_fix.py upstream
           python3 tools/profile_header.py upstream
           python3 tools/update_progress.py upstream
