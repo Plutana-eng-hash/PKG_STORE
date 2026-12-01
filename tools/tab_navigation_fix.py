@@ -8,9 +8,11 @@ root = Path(sys.argv[1]).resolve()
 state_path = root / "src/ui/StoreState.h"
 state = state_path.read_text(encoding="utf-8")
 
-# Remove every older screen-local shoulder handler, including the compact
-# no-whitespace Library handler inserted by brand.py. Parse braces instead
-# of assuming a fixed number of lines in each handler.
+# Keep legacy screen-local handlers in place but make them unreachable: this
+# shared handler is inserted before every screen branch and returns immediately.
+# Removing nested C++ blocks with a text-only brace scanner is unsafe because
+# braces can occur in comments and literals; early dispatch avoids that entirely.
+
 action_start = state.find("void action(Action a)")
 if action_start < 0:
     raise SystemExit("Could not locate StoreState::action")
@@ -54,7 +56,7 @@ anchors = [(p, n) for p, n in anchors if p >= 0]
 if not anchors:
     raise SystemExit("Could not locate Library or Downloads branch in action()")
 anchor_pos, anchor_name = min(anchors)
-tab_count = 5 if "TAB_LIBRARY" in state else 4
+tab_count = 4  # Discover, New Releases, Downloads, Library; Favorites is hidden
 handler = f"""        // L1/R1 are handled once, before Library/Downloads/catalogue
         // branches, so every press advances exactly one tab in either direction.
         if (a == TAB_PREV || a == TAB_NEXT) {{
@@ -95,4 +97,4 @@ explicit = match.group(1) + """
     else if (pad_.pressed(BtnR1) && !pad_.pressed(BtnL1)) ui.action(TAB_NEXT);"""
 app = app[:match.start()] + explicit + app[match.end():]
 app_path.write_text(app, encoding="utf-8", newline="\n")
-print(f"Fixed L1/R1: one shared {tab_count}-tab handler before {anchor_name}; explicit mutually exclusive PS4 bindings.")
+print(f"Fixed L1/R1: one shared four-tab handler before {anchor_name}; explicit mutually exclusive PS4 bindings.")
