@@ -16,38 +16,11 @@ state = state_path.read_text(encoding="utf-8")
 action_start = state.find("void action(Action a)")
 if action_start < 0:
     raise SystemExit("Could not locate StoreState::action")
-pattern = re.compile(r"if\s*\(\s*a\s*==\s*TAB_PREV\s*\|\|\s*a\s*==\s*TAB_NEXT\s*\)")
-for match in reversed(list(pattern.finditer(state, action_start))):
-    pos = match.end()
-    while pos < len(state) and state[pos].isspace():
-        pos += 1
-    if pos < len(state) and state[pos] == "{":
-        depth, end = 0, pos
-        while end < len(state):
-            if state[end] == "{":
-                depth += 1
-            elif state[end] == "}":
-                depth -= 1
-                if depth == 0:
-                    end += 1
-                    break
-            end += 1
-        if depth != 0:
-            raise SystemExit("Unbalanced braces in an existing shoulder handler")
-    else:
-        end = state.find("\n", pos)
-        if end < 0:
-            end = len(state)
-    start = state.rfind("\n", 0, match.start()) + 1
-    if state[start:match.start()].strip():
-        start = match.start()
-    while end < len(state) and state[end] in " \t":
-        end += 1
-    if end < len(state) and state[end] == "\n":
-        end += 1
-    state = state[:start] + state[end:]
+# Do not delete legacy handlers by scanning raw C++ braces: nested comments,
+# strings, and initializer blocks make that unsafe. The shared handler below
+# is inserted before the screen branches, handles the action, and returns;
+# therefore old Library/Downloads handlers are unreachable for bumper actions.
 
-action_start = state.find("void action(Action a)")
 anchors = [
     (state.find("if (tab == TAB_LIBRARY)", action_start), "Library"),
     (state.find("if (tab == TAB_DOWNLOADS)", action_start), "Downloads"),
