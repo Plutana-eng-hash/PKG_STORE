@@ -13,10 +13,6 @@ def patch(rel, old, new, label):
     path.write_text(source.replace(old, new, 1), encoding="utf-8", newline="\n")
     print("Applied", label)
 
-# Library actions are explicit and context-sensitive:
-# - Cross on a stored PKG opens the existing verified installer picker.
-# - Cross on an installed title opens Game actions; the fourth item searches
-#   Discover by title ID so the user can download an update or another region.
 patch("src/ui/StoreState.h",
 '''    bool libraryDeleteRequest = false, libraryDeletePkgRequest = false, libraryExportRequest = false;''',
 '''    bool libraryDeleteRequest = false, libraryDeletePkgRequest = false, libraryExportRequest = false;
@@ -58,9 +54,6 @@ patch("src/ui/StoreState.h",
                 const std::string folder=data+"/performance";''',
 "Library action menu catalogue search selection")
 
-# The existing picker remains the single install path. A package must belong to
-# a completed PKG-Store download so the normal path validation and package
-# inspection still run before the PS4 BGFT installer receives it.
 patch("src/app/Application.cpp",
 '''    if(ui.libraryRefreshRequest){
         ui.libraryRefreshRequest=false;ui.scanInstalledApps();''',
@@ -122,6 +115,11 @@ patch("src/ui/StoreView.cpp",
 "Library menu search option")
 
 patch("src/ui/StoreView.cpp",
+'''        r_.textFit("No overclocking, kernel changes, or unsupported game modifications are performed.",frame.x+56,frame.y+550,kFontSmall,kWarning,frame.w-112);''',
+'''        r_.textFit("No overclocking, kernel changes, or unsupported game modifications are performed.",frame.x+56,frame.y+610,kFontSmall,kWarning,frame.w-112);''',
+"move Library disclaimer below four actions")
+
+patch("src/ui/StoreView.cpp",
 '''        dialogHints(frame,{{{Key::Cross},"Toggle preference"},{{Key::Circle},"Close"}});''',
 '''        dialogHints(frame,{{{Key::Cross},"Select / toggle"},{{Key::Circle},"Close"}});''',
 "Library menu action hint")
@@ -131,8 +129,6 @@ patch("src/ui/StoreView.cpp",
 '''        {{{Key::Cross},"Install / game actions"},{{Key::L3},"Refresh"},{{Key::Triangle},"Uninstall"},''',
 "Library action hint")
 
-# Allow three bounded torrent jobs at once instead of two. The PS4 engine,
-# storage checks, per-job retries and queue persistence remain unchanged.
 patch("src/download_manager.h",
 '''    static const int MAX_PARALLEL_DOWNLOADS=2;''',
 '''    static const int MAX_PARALLEL_DOWNLOADS=3;''',
