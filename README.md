@@ -23,16 +23,18 @@ The upstream engine already supports tracker and DHT peer discovery. The derivat
 GPL-3.0 applies to this derivative. The upstream checkout, including its license and notices, is included in every build. PKG-Store is independent and not affiliated with Sony.
 
 
-## USB / external download storage
+## Download scheduling\n\nThe native torrent manager now allows up to **three simultaneous download jobs** (previously two). This is a bounded concurrency increase, not a promise of higher speed: swarm health, seeders, storage speed, network conditions and available memory still determine real throughput. The existing persistent queue, peer discovery, retries and per-job transfer state remain in place.\n\n## USB / external download storage
 Open **Settings → Download location**. The picker lists internal storage and any USB volumes the PS4 has mounted (USB 0–7). Choose a drive, then choose **Use this folder** or browse into a folder. PKG-Store checks that the selected volume is mounted, writable, and can create its downloads directory before saving it. New downloads go to that destination; existing queue entries keep their original paths. Keep the drive connected while downloading or installing packages from it. If a USB drive does not appear, reconnect it and check that the PS4 has mounted it and that it is writable.
 
 
 ## Library
-The **Library** tab scans user-installed PS4 title folders (`/user/app`, plus supported extended-storage app roots) and reads each title's `param.sfo` metadata and `icon0.png` artwork. It shows the title name, title ID, app version, category and install path. Use **L3** to rescan, **Triangle** to request uninstall through the PS4 AppInstUtil service (supported HEN/firmware permissions are required), and **Square** to export a matching original PKG from the completed download queue to the selected download drive's `exports/` folder.
+The **Library** tab scans installed PS4 titles and stored PKG files across supported internal and USB paths. It reads title metadata and each installed app's own `icon0.png`, shows title IDs, versions, categories and file entries, and uses a paged artwork grid. **L3** rescans. **Triangle** requests uninstall through the PS4 AppInstUtil service (supported HEN/firmware permissions are required). **Square** exports the original PKG to the selected download drive's `exports/` folder.
 
-**PKG export limitation:** the PS4 normally does not retain the original installable PKG after installation. The Library does not rebuild or repackage installed game data as a PKG. If the matching PKG is not in a completed download, the export action explains that it must be downloaded first. Export copies the original package without modifying it.
+**Cross on a stored PKG** opens the verified installer picker when that file belongs to a completed PKG-Store download. The existing package inspection, download-directory validation and PS4 BGFT install flow are retained. **Cross on an installed game** opens Game actions and performance; choose **Find / download this game** to search Discover using that game's title ID, so you can find its available package variants, updates or another region without retyping the title. After downloading, use the Library PKG entry to open the installer picker.
 
-The PKG-Store icon artwork is now treated as a fixed brand asset; future Library and layout updates should not modify it.
+The PS4 normally does not retain the original installable PKG after installation. Library export copies the original package when it is still present in the completed download queue; it does not rebuild or repackage installed game data. A title-specific FPS/VSync preference is only a saved preference and does not itself patch or overclock a game.
+
+The PKG-Store icon artwork is a fixed brand asset; Library and layout updates must not modify it.
 
 
 ## Discovery and saved preferences
