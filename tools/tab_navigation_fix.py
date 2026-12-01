@@ -1,44 +1,107 @@
 #!/usr/bin/env python3
-"""Unify left/right shoulder tab navigation on every PKG-Store screen."""
+"""Make L1/R1 switch exactly one top-level tab per press on every screen."""
 from pathlib import Path
 import re
 import sys
 
 root = Path(sys.argv[1]).resolve()
-path = root / "src/ui/StoreState.h"
-source = path.read_text(encoding="utf-8")
+state_path = root / "src/ui/StoreState.h"
+state = state_path.read_text(encoding="utf-8")
 
-# brand.py adds a fifth Library tab before this patch runs. Strip all
-# screen-specific tab handlers (Library, Downloads, and catalogue) so L1/R1
-# cannot behave differently depending on which screen currently has focus.
-block = re.compile(
-    r"(?m)^\s*if\s*\(a\s*==\s*TAB_PREV\s*\|\|\s*a\s*==\s*TAB_NEXT\)\s*\{[^\n]*(?:\n[^\n]*){0,5}?\n\s*\}\n"
-)
-source, blocks_removed = block.subn("", source)
-single = re.compile(r"(?m)^\s*if\s*\(a\s*==\s*TAB_PREV\s*\|\|\s*a\s*==\s*TAB_NEXT\)[^\n]*\n")
-source, singles_removed = single.subn("", source)
-if blocks_removed + singles_removed < 2:
-    raise SystemExit("Could not find the existing per-screen tab navigation handlers")
+# Remove every older screen-local shoulder handler, including the compact
+# no-whitespace Library handler inserted by brand.py. Parse braces instead
+# of assuming a fixed number of lines in each handler.
+action_start = state.find("void action(Action a)")
+if action_start < 0:
+    raise SystemExit("Could not locate StoreState::action")
+pattern = re.compile(r"if\s*\(\s*a\s*==\s*TAB_PREV\s*\|\|\s*a\s*==\s*TAB_NEXT\s*\)")
+matches = list(pattern.finditer(state, action_start))
+for match in reversed(matches):
+    pos = match.end()
+    while pos < len(state) and state[pos].isspace():
+        pos += 1
+    if pos < len(state) and state[pos] == "{":
+        depth = 0
+        end = pos
+        while end < len(state):
+            if state[end] == "{":
+                depth += 1
+            elif state[end] == "}":
+                depth -= 1
+                if depth == 0:
+                    end += 1
+                    break
+            end += 1
+        if depth != 0:
+            raise SystemExit("Unbalanced braces in an existing shoulder handler")
+    else:
+        end = state.find("\n", pos)
+        if end < 0:
+            end = len(state)
+    # Remove the complete line/block and its indentation.
+    start = state.rfind("\n", 0, match.start()) + 1
+    if state[start:match.start()].strip():
+        start = match.start()
+    while end < len(state) and state[end] in " \t":
+        end += 1
+    if end < len(state) and state[end] == "\n":
+        end += 1
+    state = state[:start] + state[end:]
 
-anchor = "        if (tab == TAB_LIBRARY) {" if "if (tab == TAB_LIBRARY)" in source else "        if (tab == TAB_DOWNLOADS) {"
-if anchor not in source:
-    raise SystemExit("Could not locate the first catalogue/Downloads screen branch")
-
-tab_count = 5 if "TAB_LIBRARY" in source else 4
-handler = f"""        // One shared shoulder-button path keeps tab order and wraparound
-        // identical on Discover, Saved, New releases, Downloads, and Library.
+# Place the one shared handler before the first screen-specific branch. This
+# is important: Library and Downloads both return early from their own paths.
+action_start = state.find("void action(Action a)")
+anchors = [
+    (state.find("if (tab == TAB_LIBRARY)", action_start), "Library"),
+    (state.find("if (tab == TAB_DOWNLOADS)", action_start), "Downloads"),
+]
+anchors = [(p, n) for p, n in anchors if p >= 0]
+if not anchors:
+    raise SystemExit("Could not locate Library or Downloads branch in action()")
+anchor_pos, anchor_name = min(anchors)
+tab_count = 5 if "TAB_LIBRARY" in state else 4
+handler = f"""        // L1/R1 are handled once, before Library/Downloads/catalogue
+        // branches, so every press advances exactly one tab in either direction.
         if (a == TAB_PREV || a == TAB_NEXT) {{
             constexpr int tabCount = {tab_count};
             tab = (tab + (a == TAB_NEXT ? 1 : tabCount - 1)) % tabCount;
             selected = 0;
             jobSelected = 0;
+            librarySelected = 0;
             if (tab <= TAB_RECENT) filter();
             return;
         }}
 """
-source = source.replace(anchor, handler + anchor, 1)
+state = state[:anchor_pos] + handler + state[anchor_pos:]
+if len(list(pattern.finditer(state, action_start))) != 1:
+    raise SystemExit("Expected exactly one shared shoulder handler")
+state_path.write_text(state, encoding="utf-8", newline="\n")
 
-if source.count("if (a == TAB_PREV || a == TAB_NEXT)") != 1:
-    raise SystemExit("Tab navigation is not unified")
-path.write_text(source, encoding="utf-8", newline="\n")
-print(f"Unified L1/R1 navigation across {tab_count} tabs; left/right wraparound is consistent.")
+# Keep the physical PS4 L1/R1 bindings explicit and mutually exclusive.
+app_path = root / "src/app/Application.cpp"
+app = app_path.read_text(encoding="utf-8")
+old = """        { BtnCircle, BACK },    { BtnTriangle, SEARCH }, { BtnSquare, FAVORITE }, { BtnL1, TAB_PREV },
+        { BtnL3, MANAGE }, { BtnR1, TAB_NEXT },    { BtnTouchpad, SORT },   { BtnL2, PAGE_PREV },    { BtnR2, PAGE_NEXT },
+"""
+new = """        { BtnCircle, BACK },    { BtnTriangle, SEARCH }, { BtnSquare, FAVORITE },
+        { BtnL3, MANAGE }, { BtnTouchpad, SORT }, { BtnL2, PAGE_PREV }, { BtnR2, PAGE_NEXT },
+"""
+if old not in app:
+    raise SystemExit("Could not find the existing L1/R1 controller bindings")
+app = app.replace(old, new, 1)
+needle = """    for (const Binding& binding : bindings) {
+        if (pad_.pressed(binding.button)) {
+            ui.action(binding.action);
+        }
+    }
+"""
+explicit = needle + """    // Never dispatch both directions in the same frame if both shoulders
+    // are pressed together; one physical press maps to one tab transition.
+    if (pad_.pressed(BtnL1) && !pad_.pressed(BtnR1)) ui.action(TAB_PREV);
+    else if (pad_.pressed(BtnR1) && !pad_.pressed(BtnL1)) ui.action(TAB_NEXT);
+"""
+if needle not in app:
+    raise SystemExit("Could not locate the controller action dispatch loop")
+app = app.replace(needle, explicit, 1)
+app_path.write_text(app, encoding="utf-8", newline="\n")
+print(f"Fixed L1/R1: one shared {tab_count}-tab handler before {anchor_name}; explicit mutually exclusive PS4 bindings.")
