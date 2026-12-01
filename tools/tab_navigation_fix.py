@@ -43,7 +43,7 @@ handler = f"""        // L1/R1 are handled once, before Library/Downloads/catalo
         }}
 """
 state = state[:anchor_pos] + handler + state[anchor_pos:]
-if len(list(pattern.finditer(state, action_start))) != 1:
+if state.count("// L1/R1 are handled once, before Library/Downloads/catalogue") != 1:
     raise SystemExit("Expected exactly one shared shoulder handler")
 state_path.write_text(state, encoding="utf-8", newline="\n")
 
