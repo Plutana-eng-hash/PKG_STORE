@@ -1,44 +1,120 @@
 #!/usr/bin/env python3
-"""Unify left/right shoulder tab navigation on every PKG-Store screen."""
+"""Make L1/R1 tab navigation global, deterministic, and wrap-safe."""
 from pathlib import Path
 import re
 import sys
 
-root = Path(sys.argv[1]).resolve()
-path = root / "src/ui/StoreState.h"
-source = path.read_text(encoding="utf-8")
-
-# brand.py adds a fifth Library tab before this patch runs. Strip all
-# screen-specific tab handlers (Library, Downloads, and catalogue) so L1/R1
-# cannot behave differently depending on which screen currently has focus.
-block = re.compile(
-    r"(?m)^\s*if\s*\(a\s*==\s*TAB_PREV\s*\|\|\s*a\s*==\s*TAB_NEXT\)\s*\{[^\n]*(?:\n[^\n]*){0,5}?\n\s*\}\n"
+HANDLER = re.compile(
+    r"(?m)^[ \t]*if\s*\(\s*a\s*==\s*TAB_PREV\s*\|\|\s*a\s*==\s*TAB_NEXT\s*\)"
 )
-source, blocks_removed = block.subn("", source)
-single = re.compile(r"(?m)^\s*if\s*\(a\s*==\s*TAB_PREV\s*\|\|\s*a\s*==\s*TAB_NEXT\)[^\n]*\n")
-source, singles_removed = single.subn("", source)
-if blocks_removed + singles_removed < 2:
-    raise SystemExit("Could not find the existing per-screen tab navigation handlers")
 
-anchor = "        if (tab == TAB_LIBRARY) {" if "if (tab == TAB_LIBRARY)" in source else "        if (tab == TAB_DOWNLOADS) {"
-if anchor not in source:
-    raise SystemExit("Could not locate the first catalogue/Downloads screen branch")
 
-tab_count = 5 if "TAB_LIBRARY" in source else 4
-handler = f"""        // One shared shoulder-button path keeps tab order and wraparound
-        // identical on Discover, Saved, New releases, Downloads, and Library.
+def _remove_handler(source: str, match: re.Match) -> str:
+    """Remove one complete legacy if block, including nested braces."""
+    start = match.start()
+    brace = source.find("{", match.end())
+    newline = source.find("\n", match.end())
+    if brace < 0 or (newline >= 0 and newline < brace):
+        end = newline + 1 if newline >= 0 else len(source)
+        return source[:start] + source[end:]
+
+    depth = 0
+    quote = None
+    escaped = False
+    line_comment = False
+    block_comment = False
+    i = brace
+    while i < len(source):
+        ch = source[i]
+        nxt = source[i + 1] if i + 1 < len(source) else ""
+        if line_comment:
+            if ch == "\n":
+                line_comment = False
+        elif block_comment:
+            if ch == "*" and nxt == "/":
+                block_comment = False
+                i += 1
+        elif quote:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == quote:
+                quote = None
+        elif ch == "/" and nxt == "/":
+            line_comment = True
+            i += 1
+        elif ch == "/" and nxt == "*":
+            block_comment = True
+            i += 1
+        elif ch in ('"', "'"):
+            quote = ch
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                end = i + 1
+                if end < len(source) and source[end] == "\n":
+                    end += 1
+                return source[:start] + source[end:]
+        i += 1
+    raise SystemExit("Unclosed legacy tab-navigation block; refusing to patch source")
+
+
+def transform(source: str) -> str:
+    """Replace every screen-local handler with one shared top-level handler."""
+    matches = list(HANDLER.finditer(source))
+    if len(matches) < 2:
+        raise SystemExit(
+            f"Expected at least two legacy tab handlers (Downloads + catalogue); found {len(matches)}"
+        )
+    for match in reversed(matches):
+        source = _remove_handler(source, match)
+
+    # The handler must run before Library/Downloads branches return early.
+    anchors = [
+        m.start() for m in re.finditer(
+            r"(?m)^[ \t]{8}if\s*\(\s*tab\s*==\s*TAB_(?:LIBRARY|DOWNLOADS)\s*\)",
+            source,
+        )
+    ]
+    if not anchors:
+        raise SystemExit("Could not locate the first Library/Downloads screen branch")
+    anchor = min(anchors)
+    has_library = bool(re.search(r"\bTAB_LIBRARY\s*(?:=|,)", source))
+    tab_count = 5 if has_library else 4
+
+    handler = f"""        // Process shoulder buttons before any screen-specific branch can return.
+        // L1/R1 always traverse the same tab order and wrap at both ends.
         if (a == TAB_PREV || a == TAB_NEXT) {{
             constexpr int tabCount = {tab_count};
             tab = (tab + (a == TAB_NEXT ? 1 : tabCount - 1)) % tabCount;
             selected = 0;
             jobSelected = 0;
+            detail = false;
             if (tab <= TAB_RECENT) filter();
             return;
         }}
 """
-source = source.replace(anchor, handler + anchor, 1)
+    source = source[:anchor] + handler + source[anchor:]
 
-if source.count("if (a == TAB_PREV || a == TAB_NEXT)") != 1:
-    raise SystemExit("Tab navigation is not unified")
-path.write_text(source, encoding="utf-8", newline="\n")
-print(f"Unified L1/R1 navigation across {tab_count} tabs; left/right wraparound is consistent.")
+    if len(HANDLER.findall(source)) != 1:
+        raise SystemExit("Expected exactly one shared shoulder-button handler after patch")
+    if source.index("if (a == TAB_PREV || a == TAB_NEXT)") > anchor + len(handler):
+        raise SystemExit("Shared handler was not inserted before the screen-specific branches")
+    return source
+
+
+def main() -> None:
+    root = Path(sys.argv[1]).resolve()
+    path = root / "src/ui/StoreState.h"
+    original = path.read_text(encoding="utf-8")
+    updated = transform(original)
+    path.write_text(updated, encoding="utf-8", newline="\n")
+    tab_count = 5 if re.search(r"\bTAB_LIBRARY\s*(?:=|,)", updated) else 4
+    print(f"Unified L1/R1 navigation across {tab_count} tabs with wraparound.")
+
+
+if __name__ == "__main__":
+    main()
